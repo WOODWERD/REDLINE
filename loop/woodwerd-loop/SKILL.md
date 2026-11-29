@@ -20,6 +20,15 @@ The Loop page is a private copy of Redline Ctrl (https://woodwerd.github.io/REDL
 
 List the user's artifacts (`Artifact` with `action: "list"`) and look for the title **WOODWERD Loop**. Use its URL as `LOOP` below. If there is none, run Setup first.
 
+## Check for updates (each time Loop is used)
+
+Neither this skill nor the Loop page updates itself. Before starting work, compare versions so the user at least knows:
+
+1. Read the Loop page (`Artifact` with `action: "read"`) and find `<span class="ver" title="Loop release N, ...">`. N is the page's release.
+2. Fetch https://raw.githubusercontent.com/WOODWERD/REDLINE/main/redline.src.html and read the same span. That is the current release.
+3. If GitHub's release is higher, tell the user in one line, for example: "Your Loop page is v36 and v38 is on GitHub. Want me to update it? Your sets and markups stay." On a yes, run Setup steps 1 and 2 and publish to the same URL. Also tell them a newer skill may be in https://github.com/WOODWERD/REDLINE/raw/main/loop/woodwerd-loop.zip and that they re-add it to pick it up.
+4. If the fetch fails or the versions match, say nothing and carry on. Check once per conversation, never in the middle of a submission.
+
 ## Setup (once per Claude account)
 
 1. Download https://github.com/WOODWERD/REDLINE/archive/refs/heads/main.zip and unzip it into the scratchpad.
