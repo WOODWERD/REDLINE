@@ -10,7 +10,7 @@ WOODWERD Loop is a review cycle for drawing sets, run between a reviewer (the us
 1. The reviewer marks up revision N in the Loop page and presses **Submit edits**.
 2. Claude posts a response round: a reply under each markup with the planned change or a question. Nothing is drawn yet.
 3. The reviewer approves each reply or answers it, then presses **Commit changes**.
-4. Claude draws the approved changes and issues revision N+1. The reviewer marks it up and the loop repeats. **Build REV and save set** closes out the cycle with a full, clean set.
+4. Claude draws the approved changes and issues revision N+1. The reviewer marks it up and the loop repeats. When a set is right as drawn, **Approve and build REV** closes out the cycle with a full, clean set.
 
 The review is finished when every markup is accomplished or superseded.
 
@@ -45,7 +45,7 @@ To update the Loop page later, repeat steps 1 and 2 and publish to the same URL.
 Each submission has a `kind`, set by the button the reviewer pressed:
 - `edits` (**Submit edits**): new markups. Post a **response round**: a reply under each markup with the planned change or a question. Don't draw yet.
 - `commit` (**Commit changes**): the reviewer's approvals and rework notes on your replies. Draw the approved changes and issue the next set.
-- `rev` (**Build REV and save set**): close out the cycle. Build the full set as REV `revTo` with clean title blocks and revision history, save it, and add it to Loop.
+- `rev` (**Approve and build REV**): the reviewer approves the set as drawn. Build the full set as REV `revTo` with clean title blocks, revision history and the approval signed, save it, and add it to Loop with `issued: true` on its doc row so the library reads Done.
 
 1. **Acknowledge first.** `ArtifactData query` on `submissions`, newest first. Update the submission with `status: "received"`, `receivedAt` and a one-line `note` on what you're working on. The page then shows **Claude working**.
 2. Read the markups: query `markups` where `doc` is the submission's doc. Work only markups with a `submissionId`, because the rest are drafts.
@@ -69,6 +69,18 @@ Each submission has a `kind`, set by the button the reviewer pressed:
    - Update the submission with `status: "replied"`, `repliedAt`, `note` (what was done), `next` (what to review) and `revision: {doc, name, round}`. The page shows **Revision ready** with a link.
    - Send the user one message that leads with the revision name and its link, then lists the sheets that changed.
    - A round with only questions skips the new PDF but still sets `replied`.
+
+## What the library shows
+
+The page works out each set's status from its markups and submissions; Claude doesn't write it.
+- **Need action** (yellow): a new set with open markups, or drafts not yet submitted.
+- **Need approval** (green): Claude has replied and the reviewer should approve or answer, or a set with nothing marked up is waiting to be approved as drawn.
+- **Claude working** (orange): a submission is `submitted` or `received`. Acknowledge fast so it doesn't turn into **Claude stalled** (red, after 15 minutes still `submitted`).
+- **Done** (grey): superseded by a newer set, a REV saved, or an issued set with nothing open.
+
+A doc with `archivedAt` (epoch ms) is archived: off the active list, kept in full. Any new submission or markup after that time brings it back on its own. Don't archive or restore sets unless the user asks.
+
+Comments the page sends to Claude start with `FOR CHAT <address>` when the set has a chat. Only the session at that address works it; any other session leaves it alone.
 
 ## Rules
 

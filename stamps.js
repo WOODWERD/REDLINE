@@ -9,6 +9,8 @@ const GROUPS=[
   {id:"window",name:"Window tag",tag:"A"},
   {id:"room",name:"Room tag",tag:"ROOM 101"},
   {id:"elev",name:"Elevation marker",tag:"1/A-201",dir:true},
+  {id:"ielev",name:"Interior elevation",tag:"A-401",dir:true},
+  {id:"level",name:"Level datum",tag:"T.O. SUBFLOOR 0'-0\""},
   {id:"north",name:"North arrow",tag:"",dir:true,notag:true}]},
  {name:"Electrical",modes:["ar"],items:[
   {id:"duplex",name:"Duplex outlet",tag:"",dir:true},
@@ -76,6 +78,16 @@ function geom(sym,cx,cy,u,ang,tag){
     if(b){out.strokes.push({pts:[[cx-r,cy],[cx+r,cy]],closed:false,w});T(0,-r*.42,fit(a,r*1.3,r*.62),a);T(0,r*.46,fit(b,r*1.6,r*.5),b)}else T(0,0,fit(a,r*1.6,r*.8),a);
     if(sym==="section")S(line([-r*1,0],[-r*2.6,0]),false,w*1.6);
     break}
+   case"ielev":{const r=u*1.05;F(circ(0,0,r),true);S(circ(0,0,r),true);
+    /* four pointers, numbered clockwise from plan north (up the sheet before any rotation) */
+    [[0,-1,"1"],[1,0,"2"],[0,1,"3"],[-1,0,"4"]].forEach(([dx,dy,n])=>{const px=-dy,py=dx;
+      F(line([dx*r*1.85,dy*r*1.85],[dx*r*.98+px*r*.62,dy*r*.98+py*r*.62],[dx*r*.98-px*r*.62,dy*r*.98-py*r*.62]));
+      const q=R(dx*r*1.3,dy*r*1.3);out.texts.push({x:q[0],y:q[1]+u*.15,size:u*.42,text:n,center:true,bold:true,white:true})});
+    T(0,0,fit(tag,r*1.6,r*.55),tag);break}
+   case"level":{const r=u*.7;S(circ(0,0,r),true);
+    const pie=(a0,a1)=>{const p=arc(0,0,r,a0,a1,10);p.push(R(0,0));return p};F(pie(-Math.PI/2,0));F(pie(Math.PI/2,Math.PI));
+    S(line([-r*1.35,0],[r*1.35,0]),false,w*.8);S(line([0,-r*1.35],[0,r*1.35]),false,w*.8);
+    const fs=u*.55,L=Math.max(u*3,tag.length*fs*.6+u);S(line([r,0],[r+L,0]));T(r+L/2,-fs*1.0,fs,tag,true);break}
    case"north":{const r=u*1.15;S(circ(0,0,r),true);F(line([r*.95,0],[-r*.6,-r*.45],[-r*.25,0],[-r*.6,r*.45]));const n=R(r*1.55,0);out.texts.push({x:n[0],y:n[1]+u*.3,size:u*.85,text:"N",center:true,bold:true});break}
    case"duplex":case"gfci":case"wp":case"r240":{const r=u*.6;F(circ(0,0,r),true);S(circ(0,0,r),true);
     const ys=sym==="r240"?[-r*.45,0,r*.45]:[-r*.32,r*.32];ys.forEach(y=>S(line([-r*1.6,y],[r*1.6,y])));
@@ -111,6 +123,11 @@ function geom(sym,cx,cy,u,ang,tag){
   }
   return out;
 }
+/* the starting tag depends on the mode: ID views are lettered (SECTION A-A, DETAIL B), and a revision delta takes the set's round */
+function defTag(id,mode,round){const s=byId[id];if(!s)return"";
+  if(mode==="id"&&id==="section")return"A";if(mode==="id"&&id==="detail")return"B";
+  if(id==="rev"&&round)return String(round).replace(/r$/,"");
+  return s.tag}
 /* a reference that is numbered (101, A, 1) steps to the next one after each stamp */
 function nextTag(t){if(!t)return t;let m=t.match(/^(\d+)(\/.*)$/);if(m)return(+m[1]+1)+m[2];m=t.match(/^(.*?)(\d+)$/);if(m){const n=String(+m[2]+1).padStart(m[2].length,"0");return m[1]+n}
   m=t.match(/^(.*?)([A-Y])$/);if(m)return m[1]+String.fromCharCode(m[2].charCodeAt(0)+1);
@@ -125,5 +142,5 @@ function iconSvg(id,px=28){const s=byId[id];if(!s)return"";const u=10,o=geom(id,
     o.fills.map(f=>`<path d="${P(f.pts)} Z" fill="${f.white?"var(--surface,#fff)":"currentColor"}"/>`).join("")+
     o.strokes.map(t=>`<path d="${P(t.pts)}${t.closed?" Z":""}" fill="none" stroke="currentColor" stroke-width="${(t.w).toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"/>`).join("")+
     o.texts.map(t=>`<text x="${t.x.toFixed(1)}" y="${t.y.toFixed(1)}" font-size="${t.size.toFixed(1)}" font-family="Inter, sans-serif" font-weight="${t.bold?700:500}" text-anchor="${t.center?"middle":"start"}" fill="${t.white?"var(--surface,#fff)":"currentColor"}">${esc(t.text)}</text>`).join("")+`</svg>`}
-window.WWSTAMPS={GROUPS,byId,geom,nextTag,inMode,iconSvg};
+window.WWSTAMPS={GROUPS,byId,geom,nextTag,inMode,iconSvg,defTag};
 })();
