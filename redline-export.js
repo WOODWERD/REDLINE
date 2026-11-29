@@ -44,8 +44,11 @@ function shapes(m,k,num){
     out.fills.push({pts:[[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh]],color:"#fffef8"});S([[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh]],4*k,true);
     lines.forEach((l,i)=>out.texts.push({x:bx+14*k,y:by+10*k+(i+1)*lh-4*k,size:fs,text:l,color:c}));
     out.callout={a,box:[bx,by,bw,bh]}}
-  if(num&&p.length){const b=bbox(p),cx=b.x-4*k,cy=b.y-4*k,r=22*k,circ=[];for(let j=0;j<24;j++){const a=j/24*Math.PI*2;circ.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
-    out.fills.push({pts:circ,color:c});out.texts.push({x:cx,y:cy+10*k,size:26*k,text:String(num),center:true,color:"#ffffff"})}
+  else if(m.type==="stamp"&&window.WWSTAMPS&&p.length){const o=WWSTAMPS.geom(m.sym,p[0][0],p[0][1],20*k,m.ang||0,m.tag);
+    o.fills.forEach(f=>out.fills.push({pts:f.pts,color:f.white?"#ffffff":c}));o.strokes.forEach(s=>S(s.pts,s.w,s.closed));o.texts.forEach(t=>out.texts.push({...t,color:t.white?"#ffffff":c}))}
+  const st=m.type==="stamp";
+  if(num&&p.length){const b=st?{x:p[0][0]-30*k,y:p[0][1]-30*k}:bbox(p),cx=b.x-4*k,cy=b.y-4*k,r=(st?14:22)*k,circ=[];for(let j=0;j<24;j++){const a=j/24*Math.PI*2;circ.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+    out.fills.push({pts:circ,color:c});out.texts.push({x:cx,y:cy+(st?6:10)*k,size:(st?17:26)*k,text:String(num),center:true,color:"#ffffff"})}
   return out;
 }
 
@@ -102,7 +105,7 @@ async function exportPdf(opts){
       const apRef=ctx.register(ap);
       /* annotation dictionary */
       const [cr,cg,cb]=hexRgb(m.color);
-      const what=(LABEL[m.type]||m.type)+(m.type==="measure"?" "+measureText(Math.hypot(m.pts[1][0]-m.pts[0][0],m.pts[1][1]-m.pts[0][1]),m.scale||.25):"");
+      const what=(typeof markLabel==="function"?markLabel(m):(LABEL[m.type]||m.type))+(m.type==="measure"?" "+measureText(Math.hypot(m.pts[1][0]-m.pts[0][0],m.pts[1][1]-m.pts[0][1]),m.scale||.25):"");
       const sref=m.std&&window.WWSTD&&window.WWSTD.byId[m.std];const contents=`#${m.n} ${what}${m.text?": "+m.text.trim():""}${sref?` [${sref.ref} ${sref.name}]`:""}`;
       const d={Type:"Annot",Rect:[fmt(x1),fmt(y1),fmt(x2),fmt(y2)],C:[fmt(cr),fmt(cg),fmt(cb)],F:4,
         T:PDFHexString.fromText(opts.author||"Reviewer"),Contents:PDFHexString.fromText(contents),M:PDFString.of(pdfDate(m.updatedAt||m.createdAt||Date.now())),
@@ -114,6 +117,7 @@ async function exportPdf(opts){
       else if(m.type==="xout"){d.Subtype="Square"}
       else if(m.type==="area"){d.Subtype="Polygon";d.Vertices=flat(m.pts);d.BS={W:fmt(4*k)}}
       else if(m.type==="shape"){d.Subtype="Polygon";d.Vertices=flat(m.pts);d.BS={W:fmt(4*k)};d.IC=[fmt(cr),fmt(cg),fmt(cb)];d.CA=1}
+      else if(m.type==="stamp"){d.Subtype="Stamp";d.Name=PDFName.of("WWStamp")}
       else if(m.type==="pline"){d.Subtype="PolyLine";d.Vertices=flat(m.pts);d.BS={W:fmt(5*k)}}
       else if(m.type==="measure"){d.Subtype="Line";d.L=flat(m.pts.slice(0,2));d.LE=["Butt","Butt"];d.IT="LineDimension";d.Cap=true}
       else if(m.type==="pen"||m.type==="hl"){d.Subtype="Ink";d.InkList=[flat(m.pts)];if(m.type==="hl"){d.CA=.35;d.BS={W:fmt(26*k)}}}
