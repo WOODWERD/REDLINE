@@ -46,7 +46,7 @@ button:disabled{cursor:default;opacity:.45}
 .strip .kit{display:flex;align-items:center;gap:var(--s8);white-space:nowrap;font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase;color:var(--accent-text);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;display:inline-block}
 .strip .pitch{color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.tools-menu{position:relative}
+.tools-menu{position:relative;margin-left:auto}
 .tools-menu summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s8);border:1px solid var(--line-strong);border-radius:var(--r-ctl);white-space:nowrap;color:var(--ink)}
 .tools-menu summary::-webkit-details-marker{display:none}
 .tools-menu summary:hover{background:var(--surface)}
@@ -58,6 +58,9 @@ button:disabled{cursor:default;opacity:.45}
 .menu li .nm{font-weight:600}
 .menu li .ln{grid-column:2;color:var(--ink-soft);font-size:var(--t-cap)}
 .menu li .here{font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text);margin-left:var(--s5)}
+.menu li a.nm{color:inherit;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.menu li a.nm:hover{text-decoration-color:var(--accent)}
+.toloop{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;font-size:var(--t-cap);white-space:nowrap}
 .menu li .mk{width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transform:translateY(-1px)}
 .menu li.cur .mk{background:var(--accent);border-color:var(--accent)}
 
@@ -116,6 +119,25 @@ button:disabled{cursor:default;opacity:.45}
 .docname label{font-size:var(--t-micro);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 .sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);outline:1px solid var(--line-strong);padding:0;min-height:0}
 .sw[aria-pressed="true"]{outline:2px solid var(--ink)}
+.seg.pal button{padding:var(--s3) var(--s8);font-weight:600;letter-spacing:.04em;font-size:var(--t-cap)}
+.stamppick{display:inline-flex;gap:var(--s5);align-items:center}
+.stamppick[hidden]{display:none}
+.stamppick select,.stamppick input{border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--ground);color:var(--ink);padding:4px var(--s8);min-height:30px}
+.stamppick input{width:11ch}
+.symbtn{display:inline-flex;align-items:center;gap:var(--s5);border:1px solid var(--line-strong);border-radius:var(--r-ctl);background:var(--ground);color:var(--ink);padding:2px var(--s8) 2px 4px;min-height:30px;max-width:22ch}
+.symbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.symbtn svg,.symgrid svg{flex:none;color:var(--ink)}
+.symwrap{position:relative;display:inline-flex}
+.symgrid{position:fixed;top:0;left:0;z-index:60;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:var(--s8);width:min(372px,calc(100vw - 32px));max-height:min(420px,70vh);overflow:auto}
+.symgrid[hidden]{display:none}
+.symgrid h4{margin:var(--s8) 0 var(--s3);font-size:var(--t-micro);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.symgrid h4:first-child{margin-top:0}
+.symgrid .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.symgrid button{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;border-radius:8px;background:transparent;padding:6px 2px;font-size:11px;line-height:1.15;color:var(--ink);text-align:center;min-height:0}
+.symgrid button:hover,.symgrid button:focus-visible{border-color:var(--line-strong);background:var(--ground)}
+.symgrid button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-tint)}
+.chatask{display:flex;flex-direction:column;gap:var(--s5)}
+.chatask .err{color:var(--fault)}
 .colors{display:flex;gap:var(--s5);align-items:center;padding-inline:var(--s5)}
 .field{display:flex;align-items:center;gap:var(--s5);font-size:var(--t-cap);color:var(--ink-soft)}
 .field select,.pagepick{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r-ctl);padding:var(--s3) var(--s5);color:var(--ink)}
@@ -263,7 +285,15 @@ button:disabled{cursor:default;opacity:.45}
 .gh a{color:var(--accent-text)}
 .dact{display:flex;align-items:center;gap:var(--s5);flex-wrap:wrap;justify-content:flex-end}
 .dact a.btn{text-decoration:none;color:var(--ink)}
-.pgroup{display:flex;align-items:baseline;gap:var(--s8);padding:var(--s13) var(--s13) var(--s5);border-top:1px solid var(--line)}
+.pgroup{display:flex;align-items:center;gap:var(--s8);padding:var(--s8) var(--s13);border-top:1px solid var(--line);flex-wrap:wrap}
+.pgroup .pfold{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:var(--s8);flex:1;min-width:0;padding-block:var(--s5)}
+.pgroup .pfold:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pgroup .chev{display:inline-block;width:1em;color:var(--ink-soft);transition:transform .15s}
+.pgroup.shut .chev{transform:rotate(-90deg)}
+.pgroup .forget{flex-basis:100%}
+.olderrow{padding:var(--s5) var(--s13) var(--s8);border-top:1px dashed var(--line)}
+.olderrow .link{font-size:var(--t-cap)}
+.drow.old{opacity:.72}
 .pgroup .pn{font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase;color:var(--accent-text);font-weight:600}
 .pgroup .pc{font-family:var(--mono);font-size:var(--t-micro);color:var(--ink-soft)}
 .drow .dmeta{grid-column:1/-1;border:1px solid var(--line-strong);border-radius:var(--r-ctl);padding:var(--s8) var(--s13);display:grid;gap:var(--s8);font-size:var(--t-cap);background:var(--surface)}
@@ -291,6 +321,7 @@ button:disabled{cursor:default;opacity:.45}
 .intab .loc{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
 .intab .loc:hover,.intab .loc:focus-visible{text-decoration-color:var(--accent);color:var(--accent-text)}
 .fieldhl{fill:#C4944A;fill-opacity:.18;stroke:#C4944A;stroke-width:1.5;pointer-events:none}
+.fieldval{fill:#1747c2;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:600;pointer-events:none}
 
 /* library */
 .lib{grid-column:1/-1;grid-row:1/-1;overflow:auto;min-height:0;padding-block:var(--s34)}
@@ -380,7 +411,7 @@ button:disabled{cursor:default;opacity:.45}
           <li><span class="mk"></span><span class="nm">Media Ctrl</span><span class="ln">A desk remote for media playback.</span></li>
           <li><span class="mk"></span><span class="nm">Claude Ctrl</span><span class="ln">A desk controller for Claude.</span></li></ul></div>
         <div><h4>Phone <span>· no board needed</span></h4><ul><li><span class="mk"></span><span class="nm">CtrlClock</span><span class="ln">A clock app for the phone.</span></li></ul></div>
-        <div><h4>Review <span>· drawing sets</span></h4><ul><li class="cur" aria-current="page"><span class="mk"></span><span><span class="nm"><span class="claude-only">Mini Loop</span><span class="public-only">Redline Ctrl</span></span><span class="here">You are here</span></span><span class="ln"><span class="claude-only">Review a screen grab or render with Claude: paste, mark up, submit.</span><span class="public-only">Mark up any PDF and send it back.</span></span></li></ul></div>
+        <div><h4>Review <span>· drawing sets</span></h4><ul><li class="cur" aria-current="page"><span class="mk"></span><span><span class="nm"><span class="claude-only">Mini Loop</span><span class="public-only">Redline Ctrl</span></span><span class="here">You are here</span></span><span class="ln"><span class="claude-only">Review a screen grab or render with Claude: paste, mark up, submit.</span><span class="public-only">Mark up any PDF and send it back.</span></span></li><li class="public-only"><span class="mk"></span><a class="nm" href="loop/">WOODWERD Loop</a><span class="ln">This page run with Claude: mark up, submit, and Claude sends back the next revision. Setup and skill.</span></li><li class="claude-only"><span class="mk"></span><a class="nm" href="https://woodwerd.github.io/REDLINE/" target="_blank" rel="noopener">Redline Ctrl</a><span class="ln">The public version: anyone can mark up a PDF and send it back.</span></li></ul></div>
       </div>
     </details>
   </div>
@@ -389,10 +420,11 @@ button:disabled{cursor:default;opacity:.45}
     <div class="prod">
       <img class="appicon claude-only" src="img/loop-icon.svg" alt="" width="34" height="34"><h1><span class="claude-only">MINI LOOP</span><span class="public-only">REDLINE CTRL</span></h1>
       <span class="purpose claude-only">Paste a screen grab, mark it up, and send the markups to Claude.</span><span class="purpose public-only" id="ppurpose">Mark up a PDF, then download it or share it back.</span>
-      <span class="ver">v1.0</span>
+      <span class="ver" title="Loop release 32, Nov 28, 2026">v32</span>
     </div>
     <div class="sp"></div>
     <span class="live" id="live"><span class="sdot pulse attention" id="livedot"></span><span id="livetxt">Connecting…</span></span>
+    <a class="toloop public-only" href="loop/" title="Run this page with Claude as a review cycle">WOODWERD Loop</a>
     <details class="guide" id="guide">
       <summary>Guide</summary>
       <div class="pop">
@@ -501,7 +533,9 @@ button:disabled{cursor:default;opacity:.45}
       <div class="bar-id"><button class="btn" id="back" title="Back to all documents" aria-label="Documents"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr">Documents</span></button>
       <div class="docname"><b id="dname"></b><label for="round">Version</label><input id="round" placeholder="v1" autocomplete="off"></div></div>
       <div class="bar-tools"><select class="pagepick" id="pagepick" aria-label="Page"></select>
+      <div class="seg pal" role="group" aria-label="Mode" id="palette"><button data-pal="ui" aria-pressed="false" title="UI mode: screens and apps. Stamps for steps, taps, spacing and fixes">UI</button><button data-pal="id" aria-pressed="true" title="ID mode: industrial design and parts. Stamps for balloons, datums, finishes and holes">ID</button><button data-pal="ar" aria-pressed="false" title="AR mode: architecture. Stamps for door and window tags, references and electrical">AR</button></div>
       <div class="seg tools" role="toolbar" aria-label="Markup tools" id="toolbar"></div>
+      <span class="stamppick" id="stamppick" hidden><span class="symwrap"><button type="button" class="symbtn" id="stampsym" aria-haspopup="listbox" aria-expanded="false" aria-label="Stamp symbol"></button><div class="symgrid" id="symgrid" role="listbox" aria-label="Stamps" hidden></div></span><input id="stamptag" type="text" aria-label="Stamp tag" placeholder="Tag" autocomplete="off" spellcheck="false"></span>
       <div class="colors" role="group" aria-label="Markup colour" id="colors"></div></div>
       <div class="bar-meta"><label class="field" for="scale">Scale
         <select id="scale"><option value="-1" selected>Not to scale</option></select><button class="btn" id="calbtn" type="button" title="Draw along something whose real length you know">Set scale</button>
@@ -574,6 +608,7 @@ button:disabled{cursor:default;opacity:.45}
 <div class="dropveil" id="veil" hidden><div>Drop the image to open it</div></div>
 
 <script src="standards.js"></script>
+<script src="stamps.js"></script>
 <script>
 /* ---------- constants ---------- */
 const VERSION="1.0";
@@ -585,17 +620,21 @@ const TOOLS=[
  {id:"arrow",name:"Arrow",key:"A",icon:'<path d="M3 15L15 3M15 3h-6M15 3v6" stroke="currentColor" fill="none" stroke-width="1.6"/>'},
  {id:"cl",name:"Centerline",key:"L",icon:'<path d="M2 16L16 2" stroke="currentColor" fill="none" stroke-width="1.4" stroke-dasharray="5 2 1.5 2"/>'},
  {id:"dash",name:"Dashed",key:"D",icon:'<path d="M2 16L16 2" stroke="currentColor" fill="none" stroke-width="1.6" stroke-dasharray="3 2.5"/>'},
+ {id:"pline",name:"Multi-line",key:"N",icon:'<path d="M2 14l4-8 5 6 5-9" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6" cy="6" r="1.3" fill="currentColor"/><circle cx="11" cy="12" r="1.3" fill="currentColor"/>'},
+ {id:"shape",name:"Shape",key:"G",icon:'<path d="M3 6l7-3 5 5-2 7-9-1z" stroke="currentColor" fill="currentColor" fill-opacity=".3" stroke-width="1.4" stroke-linejoin="round"/>'},
  {id:"area",name:"Area",key:"F",icon:'<path d="M3 5l8-2 4 6-3 6-9-2z" stroke="currentColor" fill="none" stroke-width="1.4"/><path d="M4 12l6-6M6 14l6-6M9 14.5l4.5-4.5" stroke="currentColor" stroke-width="1" opacity=".7"/>'},
  {id:"xout",name:"Remove",key:"X",icon:'<rect x="3" y="3" width="12" height="12" stroke="currentColor" fill="none" stroke-width="1.4"/><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.4"/>'},
  {id:"callout",name:"Callout",key:"T",icon:'<path d="M2 16l5-5" stroke="currentColor" stroke-width="1.6"/><rect x="7" y="2.5" width="9" height="7" stroke="currentColor" fill="none" stroke-width="1.6"/>'},
  {id:"pen",name:"Pen",key:"P",icon:'<path d="M3 14c3-1 3-6 6-6s2 5 6 3" stroke="currentColor" fill="none" stroke-width="1.6"/>'},
  {id:"hl",name:"Highlight",key:"I",icon:'<path d="M2 12h14" stroke="currentColor" stroke-width="5" stroke-opacity=".45"/>'},
+ {id:"stamp",name:"Stamp",key:"K",icon:'<circle cx="7" cy="7" r="4.5" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M4.8 7h4.4" stroke="currentColor" stroke-width="1.3"/><path d="M11 12.5l2.5-2.5 2.5 2.5-2.5 2.5z" fill="currentColor"/>'},
  {id:"measure",name:"Measure",key:"M",icon:'<path d="M2 12L12 2l4 4L6 16z M5 9l2 2M8 6l2 2M11 3l1 1" stroke="currentColor" fill="none" stroke-width="1.3"/>'},
 ];
 /* Markup ink colours are drawing data, stored with each markup, not interface colour. */
 const INKS=[["#e0261b","Red"],["#1f6fd1","Blue"],["#1d9a4e","Green"],["#d98a00","Amber"],["#8a3fd1","Purple"]];
-const LABEL={cloud:"Cloud",rect:"Box",arrow:"Arrow",cl:"Centerline",dash:"Dashed line",area:"Area",xout:"Remove",callout:"Callout",pen:"Pen",hl:"Highlight",measure:"Measure"};
-const HINTS={select:"Click a markup to select it. Drag to move it. Delete removes it.",pan:"Drag to move around the page.",cloud:"Drag a box to cloud an area, then type your comment.",rect:"Drag to draw a box.",arrow:"Drag from tail to point. Hold Shift to snap to 45°.",cl:"Drag along the line that should be centered. Snaps to 45°; hold Alt to draw free.",xout:"Drag a box over what should be removed.",dash:"Drag a dashed line: hidden, beyond, or to be removed.",area:"Drag a box to hatch an area, or click corner by corner and double-click (or Enter) to close the shape. Esc cancels.",callout:"Drag from the point to where the note goes, then type the note.",pen:"Draw freehand.",hl:"Drag across text or lines to highlight.",measure:"Drag between two points. Press Set scale first so it reads in feet and inches. Hold Shift to snap to 45°."};
+const LABEL={cloud:"Cloud",rect:"Box",arrow:"Arrow",cl:"Centerline",dash:"Dashed line",pline:"Multi-line",shape:"Shape",area:"Area",xout:"Remove",callout:"Callout",pen:"Pen",hl:"Highlight",measure:"Measure",stamp:"Stamp"};
+function markLabel(m){if(m.type==="stamp"){const s=window.WWSTAMPS&&WWSTAMPS.byId[m.sym];return(s?s.name:"Stamp")+(m.tag?" "+m.tag:"")}return LABEL[m.type]||m.type}
+const HINTS={stamp:"Pick a stamp (the list follows the UI, ID or AR mode) and its tag, then click to place it. Drag while placing to point a section, elevation, north arrow or outlet. Numbered tags step up (101, 102…).",pline:"Click each point of the line. Double-click or press Enter to finish. Shift keeps a segment to 45°.",shape:"Click each corner. Click the first point, double-click or press Enter to close the shape. It fills in the ink colour.",select:"Click a markup to select it. Drag to move it. Delete removes it.",pan:"Drag to move around the page.",cloud:"Drag a box to cloud an area, then type your comment.",rect:"Drag to draw a box.",arrow:"Drag from tail to point. Hold Shift to snap to 45°.",cl:"Drag along the line that should be centered. Snaps to 45°; hold Alt to draw free.",xout:"Drag a box over what should be removed.",dash:"Drag a dashed line: hidden, beyond, or to be removed.",area:"Drag a box to hatch an area, or click corner by corner and double-click (or Enter) to close the shape. Esc cancels.",callout:"Drag from the point to where the note goes, then type the note.",pen:"Draw freehand.",hl:"Drag across text or lines to highlight.",measure:"Drag between two points. Press Set scale first so it reads in feet and inches. Hold Shift to snap to 45°."};
 const MAX_ASSET=20*1024*1024;
 
 const $=s=>document.querySelector(s);
@@ -669,31 +708,62 @@ function renderLibrary(){
   const docs=[...S.docs.values()].sort((a,b)=>(b.touchedAt||b.createdAt||0)-(a.touchedAt||a.createdAt||0));
   $("#libstate").textContent=S.dbReady?`${docs.length} image${docs.length===1?"":"s"}`:(db?"Loading…":"");
   if(!docs.length){box.append(el("div",{class:"empty",style:"padding:13px 21px"},el("b",{text:S.dbReady||!db?"No images yet.":"Loading documents…"}),document.createTextNode(S.dbReady||!db?"Paste a screen grab to start the first loop.":"")));return}
-  /* Loop: group the library by project; each set can link back to the chat that runs it */
+  /* Loop: group the library by project; each group folds, shows its newest set, and tucks older versions under a toggle with a purge button */
   const groups=new Map();for(const d of docs){const k=PUBLIC?"":(d.project||"").trim();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}
   const keys=[...groups.keys()].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
-  for(const k of keys){
-    if(!PUBLIC&&(keys.length>1||k))box.append(el("div",{class:"pgroup"},el("span",{class:"pn",text:k||"No project"}),el("span",{class:"pc",text:`${groups.get(k).length} set${groups.get(k).length>1?"s":""}`})));
-  for(const d of groups.get(k)){
-    const n=openCount(d.id);const tot=[...S.marks.values()].filter(m=>m.doc===d.id).length;
+  const row=d=>{const n=openCount(d.id);const tot=[...S.marks.values()].filter(m=>m.doc===d.id).length;
     const stored=d.assetId?"Stored here":(local.has(d.id)?"This device only":"File not stored");
-    box.append(el("div",{class:"drow"},
+    return el("div",{class:"drow"},
       libThumb(d),el("div",{style:"min-width:0"},el("div",{class:"nm",text:d.name||"Untitled image"}),el("div",{class:"sub",text:`${d.w&&d.h?d.w+" × "+d.h+" px":"Image"} · ${stored}${d.createdAt?" · added "+fmtTime(d.createdAt):""}`})),
       el("div",{class:"rd"},el("span",{text:"Version"}),el("span",{text:d.round||"—"})),
       el("div",{class:"rd"},el("span",{text:"Open"}),el("span",{text:`${n} of ${tot}`})),
       el("div",{class:"dact"},
         !PUBLIC&&d.chat?el("a",{class:"btn",href:d.chat,target:"_blank",rel:"noopener",title:"Open the chat working on this image"},document.createTextNode("Open chat ↗")):null,
         el("button",{class:"btn",onclick:()=>{location.hash=`#d-${d.id}`},text:"Open"}),
-        PUBLIC?iconBtn("trash",`Remove ${d.name||"this PDF"} from this browser`,e=>askForget(e.currentTarget.closest(".drow"),[d])):iconBtn("edit",`Project and chat link for ${d.name||"this set"}`,e=>editDocMeta(e.currentTarget.closest(".drow"),d)))));
-  }}
+        PUBLIC?iconBtn("trash",`Remove ${d.name||"this PDF"} from this browser`,e=>askForget(e.currentTarget.closest(".drow"),[d])):iconBtn("edit",`Project and chat link for ${d.name||"this image"}`,e=>editDocMeta(e.currentTarget.closest(".drow"),d))))};
+  for(const k of keys){const list=groups.get(k);
+    if(PUBLIC||!(keys.length>1||k)){list.forEach(d=>box.append(row(d)));continue}
+    const shut=libFold(k),byNew=[...list].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)),latest=byNew[0],older=k?byNew.slice(1):[];
+    const hd=el("div",{class:"pgroup"+(shut?" shut":"")},
+      el("button",{class:"pfold",type:"button","aria-expanded":String(!shut),onclick:()=>{libFold(k,!shut);renderLibrary()}},
+        el("span",{class:"chev","aria-hidden":"true",text:"▾"}),el("span",{class:"pn",text:k||"No project"}),
+        el("span",{class:"pc",text:`${list.length} set${list.length>1?"s":""}${shut?" · latest "+(latest.round||latest.name||""):""}`})),
+      older.length?el("button",{class:"link",type:"button",title:`Delete the ${older.length} older version${older.length>1?"s":""} and keep ${latest.round||"the newest"}`,text:`Purge ${older.length} older`,onclick:e=>askPurge(e.currentTarget.closest(".pgroup"),k,latest,older)}):null);
+    box.append(hd);if(shut)continue;
+    if(!k){list.forEach(d=>box.append(row(d)));continue}
+    box.append(row(latest));
+    if(older.length){const showing=LIBOLD.has(k);
+      box.append(el("div",{class:"olderrow"},el("button",{class:"link",type:"button","aria-expanded":String(showing),text:showing?`Hide ${older.length} older version${older.length>1?"s":""}`:`Show ${older.length} older version${older.length>1?"s":""}`,onclick:()=>{showing?LIBOLD.delete(k):LIBOLD.add(k);renderLibrary()}})));
+      if(showing)older.forEach(d=>{const r=row(d);r.classList.add("old");box.append(r)})}
+  }
   if(PUBLIC&&docs.length>1)box.append(el("div",{class:"forgetall"},el("button",{class:"link",text:"Remove all from this browser",onclick:e=>askForget(e.currentTarget.parentNode,docs)})));
 }
+/* library folding: groups remember open/shut in this browser; older versions stay tucked unless shown */
+const LIBOLD=new Set();
+function libFold(k,v){const key="ww-lib-shut-"+k;if(v===undefined){try{return localStorage.getItem(key)==="1"}catch{return false}}try{v?localStorage.setItem(key,"1"):localStorage.removeItem(key)}catch{}}
+/* purge: delete every older version in a project group, keeping the newest set. Removes their markups, submissions, inputs and stored files. */
+function askPurge(hd,k,latest,older){if(hd.querySelector(".forget"))return;
+  const marks=older.reduce((a,d)=>a+[...S.marks.values()].filter(m=>m.doc===d.id).length,0),open=older.reduce((a,d)=>a+openCount(d.id),0);
+  const box=el("div",{class:"forget",role:"alert"},el("span",{text:`Delete ${older.length} older version${older.length>1?"s":""} of ${k} (${older.map(d=>d.round||d.name).join(", ")}) and their ${marks} markup${marks===1?"":"s"}? ${latest.round||latest.name} stays.${open?` ${open} of ${open===1?"them is":"them are"} still open.`:""} This can't be undone.`}),
+    el("div",{class:"crow"},el("button",{class:"primary danger",type:"button",text:`Delete ${older.length}`,onclick:()=>purgeDocs(older,box)}),el("button",{class:"btn",type:"button",text:"Cancel",onclick:()=>box.remove()})));
+  hd.append(box);box.querySelector(".danger").focus()}
+async function purgeDocs(list,box){if(!db||!colD)return;
+  const ids=new Set(list.map(d=>d.id)),keepAssets=new Set([...S.docs.values()].filter(d=>!ids.has(d.id)).map(d=>d.assetId).filter(Boolean));
+  let done=0,fail=0;const say=t=>{const s=box&&box.querySelector("span");if(s)s.textContent=t};box.querySelectorAll("button").forEach(b=>b.disabled=true);
+  for(const d of list){say(`Deleting ${++done} of ${list.length}…`);
+    try{for(const m of[...S.marks.values()].filter(m=>m.doc===d.id)){await colM.doc(m.id).delete();S.marks.delete(m.id)}
+      for(const sb of[...S.subs.values()].filter(x=>x.doc===d.id)){await db.collection("submissions").doc(sb.id).delete();S.subs.delete(sb.id)}
+      if(S.inputs.has(d.id)){try{await db.collection("inputs").doc(d.id).delete()}catch{}S.inputs.delete(d.id)}
+      if(assets&&d.assetId&&!keepAssets.has(d.assetId)){try{await assets.delete(d.assetId)}catch{}}
+      await colD.doc(d.id).delete();S.docs.delete(d.id);local.delete(d.id);try{localStorage.removeItem("ww-scale-"+d.id)}catch{}}
+    catch(err){fail++}}
+  if(fail){say(`Deleted ${list.length-fail} of ${list.length}. ${fail} couldn't be deleted.`);setTimeout(renderLibrary,6000)}else renderLibrary()}
 function editDocMeta(row,d){if(row.querySelector(".dmeta"))return;
   const projects=[...new Set([...S.docs.values()].map(x=>(x.project||"").trim()).filter(Boolean))].sort();
   const dl=el("datalist",{id:"projlist"});projects.forEach(p=>dl.append(el("option",{value:p})));
   const pj=el("input",{type:"text",value:d.project||"",list:"projlist",placeholder:"e.g. Terlingua Concept"}),ch=el("input",{type:"url",value:d.chat||"",placeholder:"https://claude.ai/…"});
   const err=el("span",{class:"err"});
-  const f=el("form",{class:"dmeta"},dl,el("label",{},document.createTextNode("Project"),pj),el("label",{},document.createTextNode("Chat link (paste the address of the chat working on this set)"),ch),err,
+  const f=el("form",{class:"dmeta"},dl,el("label",{},document.createTextNode("Project"),pj),el("label",{},document.createTextNode("Chat link (paste the address of the chat working on this image)"),ch),err,
     el("div",{class:"crow"},el("button",{class:"primary",type:"submit",text:"Save"}),el("button",{class:"btn",type:"button",text:"Cancel",onclick:()=>f.remove()})));
   f.addEventListener("submit",async e=>{e.preventDefault();const project=pj.value.trim().slice(0,80),chat=ch.value.trim();
     if(chat&&!/^https:\/\/claude\.ai\//.test(chat)){err.textContent="Paste a claude.ai link, starting with https://claude.ai/.";return}
@@ -754,7 +824,7 @@ async function openDoc(id,page){
     if(db&&!S.dbReady){tmsg("Loading the document list…");return}
     tmsg("This document isn't in the library.",true);$("#dname").textContent="Not found";return;
   }
-  S.doc=row;$("#dname").textContent=row.name||"Untitled image";$("#round").value=row.round||"";
+  S.doc=row;$("#dname").textContent=row.name||"Untitled image";$("#round").value=row.round||"";setPal(docPal(row),false);
   if(!pdf||pdf._wwid!==id){
     pdf=null;pageObj=null;$("#pages").innerHTML="";$("#layer").innerHTML="";clearCanvases();
     const loc=local.get(id);
@@ -868,7 +938,47 @@ function buildTools(){
   const c=$("#colors");
   INKS.forEach(([hex,name])=>{const b=el("button",{class:"sw","aria-pressed":String(hex===S.color),"aria-label":name+" ink",title:name,onclick:()=>{S.color=hex;[...c.children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(S.sel)patch(S.sel,{color:hex})}});b.style.background=hex;c.append(b)});
 }
-function setTool(id){if(typeof cancelPoly==="function")cancelPoly();S.tool=id;$("#table").dataset.tool=id;document.querySelectorAll("#toolbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===id)));$("#hint").textContent=HINTS[id]}
+function setTool(id){if(typeof cancelPoly==="function")cancelPoly();const t=TOOLS.find(x=>x.id===id);if(t&&t.pal&&t.pal!==S.pal)setPal(t.pal);S.tool=id;$("#table").dataset.tool=id;document.querySelectorAll("#toolbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===id)));$("#hint").textContent=HINTS[id];if(S.stampShow)S.stampShow(id==="select"&&S.sel&&S.marks.get(S.sel));else $("#stamppick").hidden=id!=="stamp"}
+/* modes: UI (screens and apps), ID (industrial design and parts), AR (architecture). Every mode has the markup tools and Stamp;
+   the mode picks which stamps are offered. Older saved values map over: me to ID, arch to AR. */
+const PALS=["ui","id","ar"],palOf=v=>v==="me"?"id":v==="arch"?"ar":PALS.includes(v)?v:"";
+S.pal="id";
+function setPal(p,save=true){p=palOf(p)||"id";S.pal=p;document.querySelectorAll("#palette button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pal===p)));
+  document.querySelectorAll("#toolbar button").forEach(b=>{const t=TOOLS.find(x=>x.id===b.dataset.tool);b.hidden=!!(t&&t.pal&&t.pal!==p)});
+  if(save){store.set("ww-pal",p);if(S.doc)store.set("ww-pal-"+S.doc.id,p)}
+  if(S.stampMode)S.stampMode();
+  const t=TOOLS.find(x=>x.id===S.tool);if(t&&t.pal&&t.pal!==p)setTool("cloud")}
+function docPal(d){const v=palOf(store.get("ww-pal-"+d.id));if(v)return v;const f=(d.focus||"").toLowerCase();
+  if(/\b(ui|ux|app|screen|interface|web|dashboard)\b/.test(f))return"ui";if(/arch|interior|elec|lighting|floor|residen/.test(f))return"ar";if(/mech|machin|fab|part|product|industrial|enclosure/.test(f))return"id";return palOf(store.get("ww-pal"))||"id"}
+document.querySelectorAll("#palette button").forEach(b=>b.onclick=()=>setPal(b.dataset.pal));
+(function(){const btn=$("#stampsym"),grid=$("#symgrid"),tag=$("#stamptag");if(!window.WWSTAMPS)return;
+  const tags={};S.stamp=store.get("ww-stamp")||"door";if(!WWSTAMPS.byId[S.stamp])S.stamp="door";
+  const face=id=>{const x=WWSTAMPS.byId[id];btn.innerHTML=WWSTAMPS.iconSvg(id,24)+`<span></span>`;btn.querySelector("span").textContent=x?x.name:"Stamp";btn.title=x?x.name:"";btn.dataset.sym=id};
+  const build=()=>{grid.innerHTML="";WWSTAMPS.GROUPS.filter(g=>g.modes.includes(S.pal)).forEach(g=>{const cells=el("div",{class:"cells"});
+    g.items.forEach(x=>{const b=el("button",{type:"button",role:"option","data-sym":x.id,title:x.name});b.innerHTML=WWSTAMPS.iconSvg(x.id,30);b.append(el("span",{text:x.name}));
+      b.setAttribute("aria-selected",String(x.id===btn.dataset.sym));b.onclick=()=>{close(true);pick(x.id)};cells.append(b)});
+    grid.append(el("h4",{text:g.name}),cells)})};
+  const open=()=>{build();grid.hidden=false;const r=btn.getBoundingClientRect(),w=grid.offsetWidth,h=grid.offsetHeight;
+    grid.style.left=Math.max(16,Math.min(r.left,innerWidth-w-16))+"px";grid.style.top=(r.bottom+4+h>innerHeight-8&&r.top-4-h>8?r.top-4-h:r.bottom+4)+"px";btn.setAttribute("aria-expanded","true");const cur=grid.querySelector('[aria-selected="true"]')||grid.querySelector("button");if(cur)cur.focus()};
+  const close=(focus)=>{if(grid.hidden)return;grid.hidden=true;btn.setAttribute("aria-expanded","false");if(focus)btn.focus()};
+  btn.onclick=()=>grid.hidden?open():close();
+  grid.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close(true);return}
+    const bs=[...grid.querySelectorAll("button")],i=bs.indexOf(document.activeElement);if(i<0)return;
+    const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:4,ArrowUp:-4}[e.key];if(d){e.preventDefault();const j=Math.max(0,Math.min(bs.length-1,i+d));bs[j].focus()}});
+  document.addEventListener("pointerdown",e=>{if(!grid.hidden&&!e.target.closest(".symwrap"))close()},true);
+  addEventListener("resize",()=>close());
+  const syncTag=()=>{const x=WWSTAMPS.byId[S.stamp];tag.disabled=!!x.notag;tag.value=x.notag?"":(tags[S.stamp]??x.tag)};
+  function pick(id){const m=S.tool==="select"&&S.sel&&S.marks.get(S.sel);face(id);if(m&&m.type==="stamp"){patch(m.id,{sym:id});return}
+    S.stamp=id;store.set("ww-stamp",id);syncTag()}
+  /* the stamps offered follow the mode; if the current one isn't in it, take the mode's first */
+  S.stampMode=()=>{if(!WWSTAMPS.inMode(S.stamp,S.pal)){const g=WWSTAMPS.GROUPS.find(g=>g.modes.includes(S.pal));if(g){S.stamp=g.items[0].id;store.set("ww-stamp",S.stamp)}}
+    if(!(S.tool==="select"&&S.sel&&(S.marks.get(S.sel)||{}).type==="stamp")){face(S.stamp);syncTag()}if(!grid.hidden)build()};
+  face(S.stamp);syncTag();
+  tag.addEventListener("input",()=>{const m=S.tool==="select"&&S.sel&&S.marks.get(S.sel);if(!m)tags[S.stamp]=tag.value;if(m&&m.type==="stamp"){clearTimeout(tag._t);tag._t=setTimeout(()=>patch(m.id,{tag:tag.value.trim()}),400)}});
+  S.stampTag=()=>tag.value.trim();S.stampStep=()=>{const v=WWSTAMPS.nextTag(tag.value.trim());tags[S.stamp]=v;tag.value=v};
+  /* with Select, picking a stamp shows its symbol and tag here so they can be changed */
+  S.stampShow=m=>{const on=S.tool==="stamp"||(S.tool==="select"&&m&&m.type==="stamp");$("#stamppick").hidden=!on;if(!on)close();
+    if(m&&m.type==="stamp"&&S.tool==="select"){face(m.sym);tag.disabled=!!(WWSTAMPS.byId[m.sym]||{}).notag;tag.value=m.tag||""}else if(S.tool==="stamp"){face(S.stamp);syncTag()}}})();
 $("#scale").addEventListener("change",e=>{if(S.doc)store.set("ww-scale-"+S.doc.id,e.target.value)});
 $("#back").onclick=()=>showLibrary();
 $("#round").addEventListener("change",async e=>{if(!S.doc)return;S.doc.round=e.target.value.trim();saveLocal();if(colD){try{await colD.doc(S.doc.id).update({round:S.doc.round});saved()}catch(err){failSave(err)}}});
@@ -926,6 +1036,10 @@ function draw(m,g){
   else if(m.type==="area"){const d="M"+p.map(q=>q.join(",")).join(" L")+(m.open?"":" Z");const pid="h"+(m.id||"draft");
     const pat=sv("pattern",{id:pid,patternUnits:"userSpaceOnUse",width:18*k,height:18*k,patternTransform:"rotate(45)"});pat.append(sv("line",{x1:0,y1:0,x2:0,y2:18*k,stroke:c,"stroke-width":2.2*k}));
     g.append(pat,sv("path",{d,fill:c,"fill-opacity":.08,stroke:"none"}),sv("path",{d,fill:`url(#${pid})`,"fill-opacity":.55,stroke:"none"}),sv("path",{d,...hit,fill:"transparent"}),sv("path",{d,stroke:c,"stroke-width":4*k,fill:"none","stroke-linejoin":"round"}))}
+  else if(m.type==="pline"){const d="M"+p.map(q=>q.join(",")).join(" L");
+    g.append(sv("path",{d,...hit}),sv("path",{d,stroke:c,"stroke-width":sw,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}))}
+  else if(m.type==="shape"){const d="M"+p.map(q=>q.join(",")).join(" L")+(m.open?"":" Z");
+    g.append(sv("path",{d,fill:c,"fill-opacity":.2,stroke:"none"}),sv("path",{d,...hit,fill:"transparent"}),sv("path",{d,stroke:c,"stroke-width":4*k,fill:"none","stroke-linejoin":"round"}))}
   else if(m.type==="pen"||m.type==="hl"){const d="M"+p.map(q=>q.join(",")).join(" L");
     g.append(sv("path",{d,...hit}),sv("path",{d,stroke:c,"stroke-width":m.type==="hl"?26*k:sw,"stroke-opacity":m.type==="hl"?.35:1,fill:"none","stroke-linecap":"round","stroke-linejoin":"round"}))}
   else if(m.type==="measure"){const[a,b]=p;const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -939,8 +1053,14 @@ function draw(m,g){
     g.append(sv("rect",{x:bx,y:by,width:bw,height:bh,fill:"#fffef8",stroke:c,"stroke-width":4*k}));
     const t=sv("text",{x:bx+14*k,y:by+10*k,fill:c,"font-size":fs,"font-family":"Inter, sans-serif"});
     lines.forEach((l,i)=>{const s=sv("tspan",{x:bx+14*k,dy:i?lh:lh-4*k});s.textContent=l;t.append(s)});g.append(t)}
-  if(m.n&&p.length){const b=bbox(p);const tg=sv("g");
-    tg.append(sv("circle",{cx:b.x-4*k,cy:b.y-4*k,r:22*k,fill:c}));const tx=sv("text",{x:b.x-4*k,y:b.y+6*k,fill:"#fff","font-size":26*k,"font-weight":600,"font-family":"JetBrains Mono, monospace","text-anchor":"middle"});tx.textContent=m.n;tg.append(tx);g.append(tg)}
+  else if(m.type==="stamp"&&window.WWSTAMPS&&p.length){const u=20*k,o=WWSTAMPS.geom(m.sym,p[0][0],p[0][1],u,m.ang||0,m.tag);
+    g.append(sv("circle",{cx:p[0][0],cy:p[0][1],r:u*1.6,class:"hit",fill:"transparent",stroke:"none"}));
+    const P=a=>"M"+a.map(q=>q.join(",")).join(" L");
+    o.fills.forEach(f=>g.append(sv("path",{d:P(f.pts)+" Z",fill:f.white?"#fff":c,stroke:"none"})));
+    o.strokes.forEach(s=>g.append(sv("path",{d:P(s.pts)+(s.closed?" Z":""),stroke:c,"stroke-width":s.w,fill:"none","stroke-linejoin":"round","stroke-linecap":"round"})));
+    o.texts.forEach(t=>{const e=sv("text",{x:t.x,y:t.y,fill:t.white?"#fff":c,"font-size":t.size,"font-weight":t.bold?700:500,"font-family":"Inter, sans-serif","text-anchor":"middle"});e.textContent=t.text;g.append(e)})}
+  if(m.n&&p.length){const b=m.type==="stamp"?{x:p[0][0]-30*k,y:p[0][1]-30*k}:bbox(p);const st=m.type==="stamp",br=st?14*k:22*k;const tg=sv("g");
+    tg.append(sv("circle",{cx:b.x-4*k,cy:b.y-4*k,r:br,fill:c}));const tx=sv("text",{x:b.x-4*k,y:b.y+(st?1:6)*k,fill:"#fff","font-size":(st?17:26)*k,"font-weight":600,"font-family":"JetBrains Mono, monospace","text-anchor":"middle"});tx.textContent=m.n;tg.append(tx);g.append(tg)}
 }
 function docMarks(){return S.doc?[...S.marks.values()].filter(m=>m.doc===S.doc.id).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)):[]}
 function numberAll(){docMarks().forEach((m,i)=>m.n=i+1)}
@@ -948,7 +1068,7 @@ function render(){
   const L=$("#layer");L.innerHTML="";if(!S.doc)return;numberAll();
   for(const m of docMarks()){if(m.page!==S.page)continue;
     const g=sv("g",{class:"mk"+(S.sel===m.id?" sel":""),"data-id":m.id});if(isClosed(m))g.setAttribute("opacity",".4");draw(m,g);L.append(g)}
-}
+  drawInputs()}
 
 /* ---------- pointer ---------- */
 let act=null,spaceDown=false;const pointers=new Map();
@@ -963,16 +1083,19 @@ T.addEventListener("pointerdown",e=>{
     if(g){select(g.dataset.id,false);const m=S.marks.get(g.dataset.id);if(m)act={kind:"move",id:m.id,start:pt,orig:m.pts.map(q=>[...q])}}
     else{select(null);act={kind:"pan",sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y}}return}
   if(act&&act.kind==="poly"){const f=act.pts[0],tol=14*S.W/$("#stage").getBoundingClientRect().width;
-    if(act.pts.length>=3&&Math.hypot(pt[0]-f[0],pt[1]-f[1])<tol){finishPoly();return}
+    if(act.pts.length>=3&&Math.hypot(pt[0]-f[0],pt[1]-f[1])<tol){if(act.type==="pline")act.pts.push([...f]);finishPoly();return}
     const l=act.pts[act.pts.length-1],now=Date.now();if(act.last&&now-act.last<450&&Math.hypot(pt[0]-l[0],pt[1]-l[1])<tol){finishPoly();return}
-    act.last=now;act.pts.push(pt);polyPreview(pt);return}
+    act.last=now;act.pts.push(e.shiftKey?snap45("cl",l,pt,{}):pt);polyPreview(pt);return}
   act={kind:"draw",type:S.tool,pts:[pt,pt]};
 });
 function snap45(type,a,b,e){if(!((type==="cl"&&!e.altKey)||((type==="arrow"||type==="measure"||type==="dash")&&e.shiftKey)))return b;
   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);return[+(a[0]+L*Math.cos(ang)).toFixed(1),+(a[1]+L*Math.sin(ang)).toFixed(1)]}
-function polyPreview(cur){const d=$("#draft");d.innerHTML="";const g=sv("g");draw({type:"area",pts:cur?[...act.pts,cur]:act.pts,color:S.color,open:true},g);d.append(g)}
-function finishPoly(){if(!act||act.kind!=="poly")return;const pts=[];for(const q of act.pts){const l=pts[pts.length-1];if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>3*K())pts.push(q)}
-  act=null;$("#draft").innerHTML="";if(pts.length>=3)create({type:"area",pts,color:S.color,scale:+$("#scale").value})}
+/* click-by-click tools: Area (hatched), Shape (transparent fill) and Multi-line (one markup, many segments).
+   Click each corner; finish by clicking the first point, double-clicking, or pressing Enter. Shift keeps a segment to 45°. */
+const POLY={area:3,shape:3,pline:2};
+function polyPreview(cur){const d=$("#draft");d.innerHTML="";const g=sv("g");draw({type:act.type||"area",pts:cur?[...act.pts,cur]:act.pts,color:S.color,open:true},g);d.append(g)}
+function finishPoly(){if(!act||act.kind!=="poly")return;const type=act.type||"area";const pts=[];for(const q of act.pts){const l=pts[pts.length-1];if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>3*K())pts.push(q)}
+  act=null;$("#draft").innerHTML="";if(pts.length>=POLY[type])create({type,pts,color:S.color,scale:+$("#scale").value})}
 function cancelPoly(){if(act&&act.kind==="poly"){act=null;$("#draft").innerHTML="";return true}return false}
 T.addEventListener("dblclick",e=>{if(act&&act.kind==="poly"){e.preventDefault();finishPoly()}});
 T.addEventListener("pointermove",e=>{if(act&&act.kind==="poly"&&!pointers.size)polyPreview(toPage(e))});
@@ -983,15 +1106,20 @@ T.addEventListener("pointermove",e=>{
   const pt=toPage(e);
   if(act.kind==="move"){const m=S.marks.get(act.id);const dx=pt[0]-act.start[0],dy=pt[1]-act.start[1];m.pts=act.orig.map(q=>[+(q[0]+dx).toFixed(1),+(q[1]+dy).toFixed(1)]);act.moved=true;render();return}
   if(act.kind==="draw"){if(act.type==="pen"||act.type==="hl"){const l=act.pts[act.pts.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])>6*K())act.pts.push(pt)}else act.pts[1]=snap45(act.type,act.pts[0],pt,e);
-    const d=$("#draft");d.innerHTML="";const g=sv("g");if(act.type==="area"){const b=bbox(act.pts);draw({type:"area",pts:[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],color:S.color},g);d.append(g);return}draw({type:act.type,pts:act.pts,color:S.color,scale:+$("#scale").value,text:act.type==="callout"?"Note":""},g);d.append(g)}
+    const d=$("#draft");d.innerHTML="";const g=sv("g");if(act.type==="stamp"){const[a,b]=act.pts,x=WWSTAMPS.byId[S.stamp]||{};const far=Math.hypot(b[0]-a[0],b[1]-a[1])>10*K();draw({type:"stamp",sym:S.stamp,tag:S.stampTag(),ang:x.dir&&far?Math.atan2(b[1]-a[1],b[0]-a[0]):(x.id==="north"?-Math.PI/2:0),pts:[a],color:S.color},g);d.append(g);return}if(act.type==="area"){const b=bbox(act.pts);draw({type:"area",pts:[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],color:S.color},g);d.append(g);return}draw({type:act.type,pts:act.pts,color:S.color,scale:+$("#scale").value,text:act.type==="callout"?"Note":""},g);d.append(g)}
 });
 const end=e=>{
   pointers.delete(e.pointerId);T.classList.remove("panning");if(!act)return;
   if(act.kind==="pinch"){if(pointers.size===0)act=null;return}
   if(act.kind==="poly")return;
+  if(act.kind==="draw"&&(act.type==="pline"||act.type==="shape")){$("#draft").innerHTML="";const[a,b]=act.pts;
+    if(act.type==="pline"&&Math.hypot(b[0]-a[0],b[1]-a[1])>8*K()){act={kind:"poly",type:"pline",pts:[a,b],last:0};polyPreview();return}
+    act={kind:"poly",type:act.type,pts:[a],last:Date.now()};polyPreview();return}
   if(act.kind==="draw"&&act.type==="area"){const b=bbox(act.pts);$("#draft").innerHTML="";
     if(b.w>8*K()&&b.h>8*K()){create({type:"area",pts:[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]],color:S.color,scale:+$("#scale").value});act=null;return}
     act={kind:"poly",type:"area",pts:[act.pts[0]],last:Date.now()};polyPreview();return}
+  if(act.kind==="draw"&&act.type==="stamp"){$("#draft").innerHTML="";const[a,b]=act.pts,x=WWSTAMPS.byId[S.stamp]||{};const far=Math.hypot(b[0]-a[0],b[1]-a[1])>10*K();
+    create({type:"stamp",sym:S.stamp,tag:x.notag?"":S.stampTag(),ang:x.dir&&far?+Math.atan2(b[1]-a[1],b[0]-a[0]).toFixed(4):(x.id==="north"?-Math.PI/2:0),pts:[a],color:S.color});if(!x.notag)S.stampStep();act=null;return}
   if(act.kind==="move"&&act.moved){const m=S.marks.get(act.id);patch(m.id,{pts:m.pts})}
   if(act.kind==="draw"){$("#draft").innerHTML="";const p=act.pts;const b=bbox(p);if(b.w>8*K()||b.h>8*K())create({type:act.type,pts:p,color:S.color,scale:+$("#scale").value})}
   act=null};
@@ -1030,7 +1158,7 @@ async function patch(id,o){const m=S.marks.get(id);if(!m)return;Object.assign(m,
 async function remove(id){S.marks.delete(id);if(S.sel===id)S.sel=null;render();renderList();updateCounts();saveLocal();
   if(colM){try{await colM.doc(id).delete();saved()}catch(err){failSave(err)}}}
 let touchT=0;function touch(){if(!colD||!S.doc||Date.now()-touchT<60000)return;touchT=Date.now();colD.doc(S.doc.id).update({touchedAt:touchT}).catch(()=>{})}
-function select(id,scroll=true){S.sel=id;render();renderList();if(id&&scroll){const m=S.marks.get(id);if(m){const b=bbox(m.pts);centerOn(b.x+b.w/2,b.y+b.h/2)}}}
+function select(id,scroll=true){S.sel=id;if(S.stampShow)S.stampShow(id&&S.marks.get(id));render();renderList();if(id&&scroll){const m=S.marks.get(id);if(m){const b=bbox(m.pts);centerOn(b.x+b.w/2,b.y+b.h/2)}}}
 function saved(){live("ok","Saved · Claude can read these")}
 function failSave(err){live(err&&err.code==="permission_denied"?"attention":"fault",err&&err.code==="permission_denied"?"You can view but not add markups":"Couldn't save. Check your connection.")}
 
@@ -1074,7 +1202,7 @@ function renderList(focusNew){
     const len=m.type==="measure"?" "+measureText(Math.hypot(m.pts[1][0]-m.pts[0][0],m.pts[1][1]-m.pts[0][1]),m.scale||.25):"";
     const inkDot=el("span",{class:"ink"});inkDot.style.background=m.color;
     const item=el("div",{class:"item"+(S.sel===m.id?" sel":""),"data-id":m.id},
-      el("div",{class:"top"},el("span",{class:"num",text:"#"+m.n}),inkDot,el("span",{class:"meta",text:`p${m.page} · ${LABEL[m.type]||m.type}${len}${who?" · "+who:""}${m.carriedFrom?" · from "+docLabel(S.docs.get((S.marks.get(m.carriedFrom)||{}).doc)):""}`}),stb),
+      el("div",{class:"top"},el("span",{class:"num",text:"#"+m.n}),inkDot,el("span",{class:"meta",text:`p${m.page} · ${markLabel(m)}${len}${who?" · "+who:""}${m.carriedFrom?" · from "+docLabel(S.docs.get((S.marks.get(m.carriedFrom)||{}).doc)):""}`}),stb),
       ta,
       m.reply?el("div",{class:"reply"+(m.status==="ask"?" ask":"")},el("b",{text:"Claude: "}),document.createTextNode(m.reply)):null,
       m.review?el("div",{class:"answer"},el("b",{text:m.review==="rework"?"You, rework: ":"You: "}),document.createTextNode(m.answer||(m.status==="done"?"Accepted and closed.":"Plan approved.")),m.answerSent?null:el("span",{class:"pend",text:" Not sent yet."})):null,
@@ -1169,11 +1297,17 @@ async function loadInputs(){const box=$("#inputs");box.hidden=true;INF={id:null,
   try{for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);const an=await p.getAnnotations();if(pdf!==doc)return;
     for(const a of an)if(a.subtype==="Widget"&&a.fieldType==="Tx"&&a.fieldName)fields.push({name:a.fieldName,label:String(a.alternativeText||a.fieldName).trim(),page:i,rect:a.rect,pdfVal:typeof a.fieldValue==="string"?a.fieldValue:""})}}catch{return}
   if(pdf!==doc||!S.doc||S.doc.id!==id)return;
-  INF={id,fields};renderInputs()}
-function inVals(){return(S.inputs.get(INF.id)||{}).values||{}}
+  INF={id,fields};renderInputs();drawInputs()}
+/* INV is this tab's copy of the values. Typed values win until they are saved; the server copy is adopted only when nothing here is unsaved. */
+let INV={id:null,values:{}},inDirty=false;
+function inVals(){if(INV.id!==INF.id){INV={id:INF.id,values:{...((S.inputs.get(INF.id)||{}).values||{})}};inDirty=false}return INV.values}
+function inAdopt(){const s=S.inputs.get(INF.id);if(!s||inDirty||INV.id!==INF.id)return;INV.values={...(s.values||{})}}
+function inFromDom(){document.querySelectorAll("#inbody input[data-fname]").forEach(i=>{INV.values[i.dataset.fname]=i.value})}
+function inWrite(extra){const id=INF.id;if(!id||!db)return Promise.resolve();const values={...INV.values},s=S.inputs.get(id)||{};
+  return db.collection("inputs").doc(id).set({doc:id,values,updatedAt:Date.now(),by:S.me||null,...(s.sentAt?{sentAt:s.sentAt}:{}),...extra}).then(()=>{if(JSON.stringify(values)===JSON.stringify(INV.values))inDirty=false;saved()})}
 function inCount(vals){return INF.fields.filter(x=>String(vals[x.name]??x.pdfVal??"").trim()!=="").length}
 function renderInputs(){const box=$("#inputs");if(PUBLIC||!INF.fields.length||!S.doc||S.doc.id!==INF.id){box.hidden=true;return}
-  box.hidden=false;const vals=inVals(),body=$("#inbody");
+  box.hidden=false;inVals();inAdopt();const vals=INV.values,body=$("#inbody");
   $("#insum").textContent=`Inputs · ${inCount(vals)} of ${INF.fields.length} filled`;
   const f=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.fname;if(f)return;
   body.innerHTML="";
@@ -1190,24 +1324,48 @@ function renderInputs(){const box=$("#inputs");if(PUBLIC||!INF.fields.length||!S
   if(loose.length){const tb=el("table",{class:"intab"}),bd=el("tbody");loose.forEach(x=>bd.append(el("tr",{},el("th",{scope:"row"},loc(x.label,x)),el("td",{},inp(x)))));tb.append(bd);body.append(tb)}
   const sent=(S.inputs.get(INF.id)||{}).sentAt;
   body.append(el("div",{class:"inrow"},el("button",{class:"btn",type:"button",text:"Send inputs to Claude",onclick:sendInputs}),el("span",{class:"subnote",id:"innote",text:sent?`Values save as you type. Last sent ${fmtTime(sent)}.`:"Values save as you type. Click a row name to find it on the sheet."})))}
-function saveInput(name,v){const id=INF.id;if(!id)return;const cur=S.inputs.get(id)||{doc:id,values:{}};cur.values={...(cur.values||{}),[name]:v};cur.updatedAt=Date.now();cur.by=S.me||null;S.inputs.set(id,cur);
-  $("#insum").textContent=`Inputs · ${inCount(cur.values)} of ${INF.fields.length} filled`;
-  clearTimeout(inTmr);inTmr=setTimeout(async()=>{if(!db)return;try{await db.collection("inputs").doc(id).set({doc:id,values:cur.values,updatedAt:cur.updatedAt,by:cur.by,...(cur.sentAt?{sentAt:cur.sentAt}:{})});saved()}catch(err){failSave(err)}},600)}
+function saveInput(name,v){if(!INF.id)return;inVals();INV.values[name]=v;inDirty=true;drawInputs();
+  $("#insum").textContent=`Inputs · ${inCount(INV.values)} of ${INF.fields.length} filled`;
+  clearTimeout(inTmr);inTmr=setTimeout(()=>{inWrite({}).catch(failSave)},600)}
 function fieldBox(x){const vp=pageObj&&pageObj.getViewport({scale:1});if(!vp||!x.rect)return null;const[x0,y0,x1,y1]=x.rect;const a=vp.convertToViewportPoint(x0,y0),b=vp.convertToViewportPoint(x1,y1);return{x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:Math.abs(b[0]-a[0]),h:Math.abs(b[1]-a[1])}}
+/* typed Inputs values are written into their cells on the sheet (blue, like a filled form) */
+function inValsFor(){if(!INF.id||!S.doc||INF.id!==S.doc.id)return null;inVals();return INV.values}
+function drawInputs(){document.querySelectorAll("#ink .fieldvals").forEach(n=>n.remove());const vals=inValsFor();if(!vals||PUBLIC)return;
+  const g=sv("g",{class:"fieldvals"});
+  for(const x of INF.fields){if(x.page!==S.page)continue;const v=String(vals[x.name]??"").trim();if(!v||v===String(x.pdfVal||"").trim()&&x.pdfVal)continue;const b=fieldBox(x);if(!b)continue;
+    const fs=Math.max(4,Math.min(b.h*.6,b.w/Math.max(1,v.length)*1.5));const t=sv("text",{class:"fieldval",x:b.x+Math.min(3,b.w*.08),y:b.y+b.h/2+fs*.36,"font-size":fs});t.textContent=v;g.append(t)}
+  if(g.childNodes.length)$("#ink").append(g)}
 function markField(x){document.querySelectorAll("#ink .fieldhl").forEach(n=>n.remove());if(!x||x.page!==S.page)return;const b=fieldBox(x);if(b)$("#ink").append(sv("rect",{class:"fieldhl",x:b.x,y:b.y,width:b.w,height:b.h,rx:2}))}
 function showField(x){if(!S.doc||!x.rect)return;const[x0,y0,x1,y1]=x.rect;
   const go=()=>{const vp=pageObj&&pageObj.getViewport({scale:1});if(!vp)return;const pt=vp.convertToViewportPoint((x0+x1)/2,(y0+y1)/2);centerOn(pt[0],pt[1]);markField(x);setTimeout(()=>markField(null),1600)};
   if(x.page!==S.page)goPage(x.page,true).then(go);else go()}
-async function sendInputs(){const note=$("#innote"),doc=S.doc;if(!doc||!db)return;clearTimeout(inTmr);const id=INF.id,vals=inVals(),at=Date.now();
-  try{await db.collection("inputs").doc(id).set({doc:id,values:vals,updatedAt:at,by:S.me||null,sentAt:at})}catch(err){failSave(err);return}
-  const cur=S.inputs.get(id)||{};cur.sentAt=at;S.inputs.set(id,cur);
-  const filled=INF.fields.filter(x=>String(vals[x.name]??"").trim()!=="");
-  let told=false,why="";
+/* Send inputs: save every cell, then get the values to Claude. A doc that belongs to another chat (doc.chat) can't be reached from here,
+   so the values are copied for pasting there; otherwise Claude is called with an artifact comment. Values are also written into the exported PDF. */
+function chatOf(doc){return doc&&doc.chat&&/^https:\/\/claude\.ai\//.test(doc.chat)?doc.chat:""}
+function routeLine(chat){return`FOR CHAT ${chat} only. Any other session: leave this one for that chat.\n`}
+/* In Loop every set works through a chat: with no chat link it can't Submit, Commit, Build REV or Send inputs.
+   Download and copy still work, so a set with no chat is an export to paste into a chat or send to someone. */
+function chatAsk(n){if(!n)return;n.textContent="";const doc=S.doc;
+  const ch=el("input",{type:"url",placeholder:"https://claude.ai/…","aria-label":"Chat link for this image",style:"border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:3px 8px;color:var(--ink);width:24ch"}),err=el("span",{class:"err"});
+  const f=el("form",{class:"chatask"},el("span",{text:"This image has no chat yet. Paste the link of the chat working on it to submit or commit. You can still copy or download the marked-up image."}),
+    el("span",{class:"crow"},ch,el("button",{class:"primary",type:"submit",text:"Save chat link"})),err);
+  f.addEventListener("submit",async e=>{e.preventDefault();const chat=ch.value.trim();
+    if(!/^https:\/\/claude\.ai\//.test(chat)){err.textContent="Paste a claude.ai link, starting with https://claude.ai/.";return}
+    doc.chat=chat;saveLocal();if(colD){try{await colD.doc(doc.id).update({chat});saved()}catch(er){failSave(er)}}updateSubmit()});
+  n.append(f)}
+function inSummary(doc){const filled=INF.fields.filter(x=>String(INV.values[x.name]??"").trim()!=="");
+  return{filled,text:`Loop INPUTS on "${doc.name}"${doc.round?" version "+doc.round:""} (doc ${doc.id}). ${filled.length} of ${INF.fields.length} filled; values in inputs/${doc.id}.\n`+filled.map(x=>`${x.label}: ${INV.values[x.name]}`).join("\n")}}
+async function sendInputs(){const doc=S.doc;if(!doc||!db)return;if(!chatOf(doc)){clearTimeout(inTmr);inVals();inFromDom();inDirty=true;try{await inWrite({})}catch{}chatAsk($("#innote"));return}clearTimeout(inTmr);inVals();inFromDom();inDirty=true;drawInputs();const at=Date.now();
+  const n=()=>$("#innote");if(n())n().textContent="Saving…";
+  try{await inWrite({sentAt:at})}catch(err){failSave(err);return}
+  let{filled,text}=inSummary(doc);if(new TextEncoder().encode(text).length>3900)text=text.slice(0,3700)+"\n… (full list in inputs/"+doc.id+")";
+  let copied=false;try{await navigator.clipboard.writeText(text);copied=true}catch{}
+  const ext=chatOf(doc);let told=false,why="";
+  if(ext){try{const anchor=comments?await comments.anchorFor($("#inputs")):null;if(anchor&&await comments.canSendToClaude()==="available"){await comments.sendToClaude({anchor,text:routeLine(ext)+text});told=true}}catch{}
+    const e=n();if(e){e.textContent=`Saved ${filled.length} of ${INF.fields.length}${told?" and sent to this image's chat":""}. ${copied?"The values are also copied: if that chat hasn't picked them up, paste them there.":"If that chat hasn't picked them up, say \"read the Loop inputs\" there."} `;e.append(el("a",{href:ext,target:"_blank",rel:"noopener",text:"Open chat ↗"}))}return}
   try{const anchor=comments?await comments.anchorFor($("#inputs")):null;const can=comments&&anchor?await comments.canSendToClaude():"off";why=can;
-    if(can==="available"){let text=`Loop INPUTS on "${doc.name}"${doc.round?" set "+doc.round:""} (doc ${doc.id}). ${filled.length} of ${INF.fields.length} filled; values in inputs/${doc.id}.\n`+filled.map(x=>`${x.label}: ${vals[x.name]}`).join("\n");
-      if(new TextEncoder().encode(text).length>3900)text=text.slice(0,3700)+"\n… (full list in inputs/"+doc.id+")";
-      await comments.sendToClaude({anchor,text});told=true}}catch(e){why=(e&&e.code)||"error"}
-  const n=$("#innote");if(n)n.textContent=told?"Sent. Claude has been called with these values.":`Saved, but Claude couldn't be called from here (${why}). Say "read the inputs on ${doc.name}" in the project chat.`}
+    if(can==="available"){await comments.sendToClaude({anchor,text});told=true}}catch(e){why=(e&&e.code)||"error"}
+  const e=n();if(e)e.textContent=told?`Sent ${filled.length} of ${INF.fields.length} to Claude.`:`Saved ${filled.length} of ${INF.fields.length}${copied?" and copied them":""}, but Claude couldn't be called from here (${why}). Paste them in the project chat.`}
 
 /* ---------- submit for review ---------- */
 function drafts(){return docMarks().filter(m=>!m.submissionId&&!m.carriedFrom&&m.status==="open")}
@@ -1216,21 +1374,23 @@ function lastSubFor(id){let best=null;for(const s of S.subs.values())if(s.doc===
 function updateSubmit(){
   const d=drafts(),r=responses(),b=$("#submitbtn"),c=$("#commitbtn");
   b.textContent=d.length?`Submit ${d.length} edit${d.length>1?"s":""} to Claude`:"Submit edits";
-  b.disabled=!d.length||!colM;
+  const noChat=!PUBLIC&&!!colM&&!!S.doc&&!chatOf(S.doc);
+  b.disabled=!d.length||!colM||noChat;
   const acc=r.filter(m=>m.review==="accepted").length,rw=r.length-acc;
   c.textContent=r.length?`Commit changes: ${[acc?acc+" approved":"",rw?rw+" rework":""].filter(Boolean).join(", ")}`:"Commit changes";
-  c.disabled=!r.length||!colM;c.className=r.length&&!d.length?"primary":"btn";b.className=d.length||!r.length?"primary":"btn";
+  c.disabled=!r.length||!colM||noChat;c.className=r.length&&!d.length?"primary":"btn";b.className=d.length||!r.length?"primary":"btn";
   const n=$("#subnote"),last=S.doc&&lastSubFor(S.doc.id);
   if(!colM)n.textContent="Markups are kept in this tab only. Open this page on claude.ai, signed in, to save and submit them.";
   else if(last)n.textContent=`Last submitted ${fmtTime(last.at)}.${d.length||r.length?" New markups and your responses wait here until you submit.":""}`;
   else n.textContent=d.length?"Markups stay drafts until you submit them. Claude works only submitted markups.":"Add markups, then submit them here.";
   if(colM&&last)n.textContent=d.length||r.length?"New markups and your responses stay drafts until you submit them.":"";
+  if(noChat)chatAsk(n);
   renderFlow();
 }
 /* round status: submitted -> received -> replied, written by Claude into submissions/<id> (status, receivedAt, repliedAt, note, next) */
 /* Loop stages. Claude writes submissions/<id>.status (submitted -> received -> replied) and, on a commit or REV, revision {doc,name,round}.
    kind: "edits" (markups -> response round), "commit" (responses -> next set), "rev" (build REV and save set). */
-const STAGES=[["review","Feedback","Waiting for design feedback: mark up the set"],["replying","Replies","Claude is writing the response round"],
+const STAGES=[["review","Feedback","Waiting for design feedback: mark up the image"],["replying","Replies","Claude is writing the response round"],
   ["commit","Commit","Waiting for your commit to the changes"],["drawing","Drawing","Claude is working on the changes"],
   ["ready","Re-review","Next set ready for another review"],["revbuild","REV","Build REV and save set"]];
 function subKind(s){return s.kind||((s.count||0)>0?"edits":"commit")}
@@ -1246,7 +1406,7 @@ function revReady(L){/* Build REV shows once per delivery cycle: on the newest s
   if(!L||nextDocOf(S.doc)||!["review","commit","revsaved"].includes(L.key))return false;
   if(L.key==="revsaved")return false;
   return !drafts().length&&!responses().length&&!docMarks().some(m=>isOpen(m)||needsReview(m))}
-function updateRevBtn(L){const b=$("#revbtn");if(!b)return;const ok=!PUBLIC&&!!S.doc&&!!colM&&revReady(L);
+function updateRevBtn(L){const b=$("#revbtn");if(!b)return;const ok=!PUBLIC&&!!S.doc&&!!colM&&!!chatOf(S.doc)&&revReady(L);
   b.hidden=!ok||!$("#confirm").hidden;b.dataset.ok=ok?"1":"";b.disabled=false;b.className=ok?"primary":"btn"}
 function renderFlow(){
   const f=$("#flow");if(PUBLIC||!S.doc||!colM){f.hidden=true;updateRevBtn(null);return}
@@ -1319,7 +1479,7 @@ $("#revbtn").onclick=()=>{if(!$("#revbtn").dataset.ok)return;SUBMODE="rev";const
   $("#confirmyes").textContent="Build REV";$("#confirm").hidden=false;showSubBtns(false);inp.focus()};
 $("#confirmno").onclick=()=>{$("#confirm").hidden=true;showSubBtns(true)};
 $("#confirmyes").onclick=async()=>{
-  const btn=$("#confirmyes");btn.disabled=true;
+  const btn=$("#confirmyes");if(!PUBLIC&&!chatOf(S.doc)){$("#confirm").hidden=true;showSubBtns(true);updateSubmit();return}btn.disabled=true;
   let anchor=null;try{if(comments)anchor=await comments.anchorFor($("#submitbox"))}catch{}
   const mode=SUBMODE,revTo=mode==="rev"?(($("#revto")||{}).value||"").trim().slice(0,24):"";if(mode==="rev"&&!revTo){$("#revto").focus();btn.disabled=false;return}
   const d=mode==="edits"?drafts():[],rs=mode==="commit"?responses():[],sid="s"+Date.now().toString(36),at=Date.now(),pages=[...new Set(d.map(m=>m.page))].sort((a,b)=>a-b),doc=S.doc;
@@ -1329,19 +1489,28 @@ $("#confirmyes").onclick=async()=>{
     for(const m of rs){m.answerSent=true;await colM.doc(m.id).update({answerSent:true,answerSubmission:sid})}
   }catch(err){failSave(err);btn.disabled=false;return}
   S.subs.set(sid,{id:sid,doc:doc.id,at,kind:mode,revTo,count:d.length,status:"submitted"});
-  let told=false,why="";const FLAT=await miniFlat(sid);
-  try{const can=comments&&anchor?await comments.canSendToClaude():"off";why=can;if(can==="available"){
-    const lines=d.map(m=>`#${m.n} p${m.page} ${LABEL[m.type]||m.type}${m.std&&STD?" ["+STD.label(m.std)+"]":""}: ${(m.text||"(no comment)").replace(/\s+/g," ").slice(0,140)}`);
+  /* A page can only call Claude through its own comment channel, which every session watching Loop hears.
+     So a set that belongs to another chat (doc.chat) is routed: the message opens with that chat's link, the session
+     for that chat takes it and the others leave it, and the text is copied with an Open chat link as a fallback. */
+  let told=false,why="";const chat=chatOf(doc);const FLAT=await miniFlat(sid);
+  try{
+    const lines=d.map(m=>`#${m.n} p${m.page} ${markLabel(m)}${m.std&&STD?" ["+STD.label(m.std)+"]":""}: ${(m.text||"(no comment)").replace(/\s+/g," ").slice(0,140)}`);
     const rl=rs.map(m=>`#${m.n} p${m.page}: ${m.review==="accepted"?(m.status==="done"?"ACCEPTED, closed":"PLAN APPROVED"):"REWORK: "+(m.answer||"").replace(/\s+/g," ").slice(0,140)}`);
-    let text=mode==="rev"?`Loop BUILD REV AND SAVE SET on "${doc.name}"${doc.round?" set "+doc.round:""} (doc ${doc.id}, submission ${sid}). Build the full set as REV ${revTo}, update the title blocks and revision history, save it to the Drive sets folder, and add it to the Loop.`:mode==="edits"?`Mini Loop SUBMIT EDITS on image "${doc.name}"${doc.round?" set "+doc.round:""} (doc ${doc.id}, submission ${sid}).`
-      :`Mini Loop COMMIT CHANGES on image "${doc.name}"${doc.round?" set "+doc.round:""} (doc ${doc.id}, submission ${sid}).`;
+    let text=mode==="rev"?`Loop BUILD REV AND SAVE SET on "${doc.name}"${doc.round?" version "+doc.round:""} (doc ${doc.id}, submission ${sid}). Build the full set as REV ${revTo}, update the title blocks and revision history, save it to the Drive sets folder, and add it to the Loop.`:mode==="edits"?`Mini Loop SUBMIT EDITS on image "${doc.name}"${doc.round?" version "+doc.round:""} (doc ${doc.id}, submission ${sid}).`
+      :`Mini Loop COMMIT CHANGES on image "${doc.name}"${doc.round?" version "+doc.round:""} (doc ${doc.id}, submission ${sid}).`;
     if(FLAT)text+=` Marked-up image: asset ${FLAT}.`;
     if(d.length)text+=`\n${d.length} new markup${d.length>1?"s":""}. Post a response round${doc.round?" ("+doc.round+"r)":""}: reply under each one with the planned change or a question. No drawings yet.\n`+lines.join("\n");
     if(rs.length)text+=`\nMy responses to your replies. Make the approved changes and deliver the next image version; reply first on any rework note that changes the plan.\n`+rl.join("\n");
+    if(chat)text=routeLine(chat)+text;
     if(new TextEncoder().encode(text).length>3900)text=text.slice(0,1300)+"\n… (full list in the markups data)";
+    S.lastSendText=text;
+    const can=comments&&anchor?await comments.canSendToClaude():"off";why=can;if(can==="available"){
     await comments.sendToClaude({anchor,text});told=true}}catch(e){why=(e&&e.code)||"error"}
   $("#confirm").hidden=true;showSubBtns(true);btn.disabled=false;renderList();
   renderFlow();
+  if(chat){let copied=false;try{await navigator.clipboard.writeText(S.lastSendText||"");copied=true}catch{}
+    const n=$("#subnote");n.textContent=`${told?"Sent to this image's chat.":"Saved."} ${copied?"The message is also copied: if that chat hasn't picked it up, paste it there.":"If that chat hasn't picked it up, say \"work the Loop redlines on "+doc.name+"\" there."} `;
+    n.append(el("a",{href:chat,target:"_blank",rel:"noopener",text:"Open chat ↗"}));return}
   $("#subnote").textContent=told?(mode==="edits"?"Sent. Claude has been called and will reply under each markup.":mode==="rev"?`Claude has been called to build REV ${revTo} and save the set.`:"Committed. Claude has been called and will send the next version."):`Saved, but Claude couldn't be called from here (${why}). Say "work the redlines on ${doc.name}" in the project chat.`;
 };
 
@@ -1436,7 +1605,8 @@ if(!PUBLIC)(async()=>{
 /* ---------- download marked-up PDF ---------- */
 async function downloadMarked(note,btn,mode){
   if(!S.doc||!pdf){note.hidden=false;note.textContent="Open a PDF first.";return}
-  const marks=docMarks();if(!marks.length){note.hidden=false;note.textContent="Add a markup first.";return}
+  const marks=docMarks(),fvals=PUBLIC?null:inValsFor();const hasVals=fvals&&Object.values(fvals).some(v=>String(v??"").trim()!=="");
+  if(!marks.length&&!hasVals){note.hidden=false;note.textContent="Add a markup first.";return}
   const author=(PUBLIC?$("#rname").value.trim():"")||(S.me&&S.names[S.me])||(PUBLIC?"Reviewer":"WOODWERD");
   if(PUBLIC){if(!$("#rname").value.trim()){note.hidden=false;note.textContent="Type your name first, so whoever reads the PDF knows whose comments these are.";$("#rname").focus();return}store.set("ww-redline-name",author)}
   btn.disabled=true;note.hidden=false;note.textContent="Writing your markups into the PDF…";
@@ -1446,11 +1616,11 @@ async function downloadMarked(note,btn,mode){
     numberAll();const byPage=new Map(),viewports={};
     for(const m of marks){if(!byPage.has(m.page))byPage.set(m.page,[]);byPage.get(m.page).push(m)}
     for(const n of byPage.keys()){viewports[n]=(await pdf.getPage(n)).getViewport({scale:1})}
-    const out=await WWExport.exportPdf({bytes:bytes.slice(),byPage,viewports,author,k:n=>Math.max(viewports[n].width,viewports[n].height)/3600});
+    const out=await WWExport.exportPdf({bytes:bytes.slice(),byPage,viewports,author,fields:hasVals?fvals:null,k:n=>Math.max(viewports[n].width,viewports[n].height)/3600});
     const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     const fname=`${(S.doc.name||"drawing").replace(/[\\/:*?"<>|]+/g,"-")} - redlines - ${author.replace(/[\\/:*?"<>|]+/g,"-")} - ${day}.pdf`;
     const blob=new Blob([out.bytes],{type:"application/pdf"});
-    const cnt=`${out.count} comment${out.count===1?"":"s"}`;
+    const cnt=`${out.count} comment${out.count===1?"":"s"}`+(out.filledFields?` and ${out.filledFields} input value${out.filledFields===1?"":"s"}`:"");
     if(PUBLIC&&mode==="github"){const src=S.doc.gh,dir=src?src.path.replace(/[^/]*$/,"").replace(/\/$/,""):GH.cfg.dir,path=(dir?dir+"/":"")+fname;
       note.textContent=`Saving to ${GH.cfg.repo}…`;
       const res=await ghPut(path,out.bytes,`Redlines: ${S.doc.name||"drawing"} (${cnt}) by ${author}`,src&&src.repo===GH.cfg.repo?src.branch:GH.cfg.branch);
@@ -1460,7 +1630,7 @@ async function downloadMarked(note,btn,mode){
     else if(PUBLIC){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
       note.textContent=`Downloaded “${fname}” with ${cnt}. ${RET.to?"Send it back to "+RET.to+" however you like.":"Send it back however you like."}`}
     else{const dl=await window.claude.use("downloads");if(!dl)throw new Error("Downloads aren't available in this view.");
-      try{await dl.save({filename:fname,data:blob});note.textContent=`Saved “${fname}” with ${out.count} comment${out.count===1?"":"s"}.`}catch(err){note.textContent=err&&err.code==="declined"?"Download cancelled.":`Couldn't save the file (${err&&err.code||"error"}).`}}
+      try{await dl.save({filename:fname,data:blob});note.textContent=`Saved “${fname}” with ${cnt}.`}catch(err){note.textContent=err&&err.code==="declined"?"Download cancelled.":`Couldn't save the file (${err&&err.code||"error"}).`}}
   }catch(err){note.textContent=`Couldn't write the PDF: ${err&&err.message||"unknown error"}`}
   btn.disabled=false;
 }

@@ -112,8 +112,8 @@ rep("async function create(o){", "async function create(o){if(calHook(o))return;
 # ---------- what Claude is told on Submit / Commit ----------
 rep('Loop SUBMIT EDITS on "', 'Mini Loop SUBMIT EDITS on image "', 1)
 rep('Loop COMMIT CHANGES on "', 'Mini Loop COMMIT CHANGES on image "', 1)
-rep('let told=false,why="";\n  try{const can=comments&&anchor?',
-    'let told=false,why="";const FLAT=await miniFlat(sid);\n  try{const can=comments&&anchor?', 1)
+rep('let told=false,why="";const chat=chatOf(doc);\n  try{',
+    'let told=false,why="";const chat=chatOf(doc);const FLAT=await miniFlat(sid);\n  try{', 1)
 # Loop v20+ Inputs (fillable PDF fields): images have none, so drop the panel and its guide text
 rex(r'<h3>Fill in inputs</h3>\s*<p>.*?</p>\s*', '', required=False)
 rep('    if(d.length)text+=`\\n${d.length} new markup',
@@ -143,6 +143,17 @@ rex(r'<p><b>Download marked-up PNG</b> writes your markups into a copy of the PD
 rep('<span class="readout" id="psize"></span>',
     '<button class="primary" id="copybtn" type="button" title="Copy the image with its markups (Ctrl/⌘+Shift+C), then paste it into any chat">Copy image</button>'
     '<span class="copynote" id="copynote" role="status" hidden></span><span class="readout" id="psize"></span>', 1)
+
+# ---------- chat link (Loop v31 requires one to submit) ----------
+rep('"aria-label":"Chat link for this set"', '"aria-label":"Chat link for this image"', required=False)
+rep("This set has no chat yet. Paste the link of the chat working on it to submit, commit or build a REV. You can still download the marked-up PDF.",
+    "This image has no chat yet. Paste the link of the chat working on it to submit or commit. You can still copy or download the marked-up image.", required=False)
+
+for a, b in [('"this set"', '"this image"'), ("working on this set)", "working on this image)"),
+             ("this set's chat", "this image's chat"), ("mark up the set", "mark up the image")]:
+    rep(a, b, required=False)
+
+rep('doc.round?" set "+doc.round:""', 'doc.round?" version "+doc.round:""', required=False)
 
 OUT.write_text(s, encoding="utf-8")
 left = [w for w in ("pdfjsLib.getDocument", "WWExport.exportPdf") if w in s]
