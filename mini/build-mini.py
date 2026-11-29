@@ -155,6 +155,14 @@ for a, b in [('"this set"', '"this image"'), ("working on this set)", "working o
 
 rep('doc.round?" set "+doc.round:""', 'doc.round?" version "+doc.round:""', required=False)
 
+# v34 library status wording
+for a, b in [("Next set is ready for your review.", "Next version is ready for your review."),
+             ("New set. Waiting for your review.", "New image. Waiting for your review."),
+             ("Next set ready for another review", "Next version ready for another review"),
+             ("${docs.length} document${docs.length===1?", "${docs.length} image${docs.length===1?"),
+             ("Loading documents…", "Loading images…"), ('title="Back to all documents', 'title="Back to all images')]:
+    rep(a, b, required=False)
+
 OUT.write_text(s, encoding="utf-8")
 left = [w for w in ("pdfjsLib.getDocument", "WWExport.exportPdf") if w in s]
 print(f"wrote {OUT} ({len(s):,} bytes) from {SRC.name}; inert PDF code left: {left}")

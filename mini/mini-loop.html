@@ -225,6 +225,19 @@ button:disabled{cursor:default;opacity:.45}
 .steps span.on{color:var(--ok);border-color:var(--ok)}
 .steps span.now{color:var(--accent-text);border-color:var(--accent);background:var(--accent-tint);font-weight:600}
 .flow .warnline{color:var(--attention)}
+.lst{display:flex;gap:8px;align-items:baseline;margin-top:5px;font-size:var(--t-cap);line-height:1.35}
+.lst b{flex:none;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:3px;border:1px solid var(--line-strong,var(--line))}
+.lst span{color:var(--ink-soft);min-width:0}
+.lst.you b{background:var(--attention);border-color:var(--attention);color:#111}
+.lst.you span{color:var(--ink)}
+.lst.claude b{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.lst.stuck b{border:1.5px dashed var(--attention);color:var(--attention)}
+.lst.done b{color:var(--ink-soft)}
+.libwait{padding:var(--s13);border-top:1px solid var(--line);display:grid;gap:6px;font-size:var(--t-body,14px)}
+.libwait .lw b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
+.libwait .lw.you b{color:var(--attention)}.libwait .lw.stuck b{color:var(--attention)}
+.pdot{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border-radius:3px;margin-left:8px}
+.pdot.you{background:var(--attention);color:#111}.pdot.claude{background:var(--ink);color:var(--on-ink)}.pdot.stuck{border:1px dashed var(--attention);color:var(--attention)}
 .flow .next b{font-weight:600;color:var(--ink)}
 .grp{border:0;display:grid;gap:var(--s8)}
 .grp>summary{cursor:pointer;font-family:var(--mono);font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);padding:var(--s3) 0;list-style-position:inside}
@@ -420,7 +433,7 @@ button:disabled{cursor:default;opacity:.45}
     <div class="prod">
       <img class="appicon claude-only" src="img/loop-icon.svg" alt="" width="34" height="34"><h1><span class="claude-only">MINI LOOP</span><span class="public-only">REDLINE CTRL</span></h1>
       <span class="purpose claude-only">Paste a screen grab, mark it up, and send the markups to Claude.</span><span class="purpose public-only" id="ppurpose">Mark up a PDF, then download it or share it back.</span>
-      <span class="ver" title="Loop release 32, Nov 28, 2026">v32</span>
+      <span class="ver" title="Loop release 34, Nov 28, 2026">v34</span>
     </div>
     <div class="sp"></div>
     <span class="live" id="live"><span class="sdot pulse attention" id="livedot"></span><span id="livetxt">Connecting…</span></span>
@@ -530,7 +543,7 @@ button:disabled{cursor:default;opacity:.45}
 
     <!-- document view -->
     <div class="bar gut" id="bar" hidden>
-      <div class="bar-id"><button class="btn" id="back" title="Back to all documents" aria-label="Documents"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr">Documents</span></button>
+      <div class="bar-id"><button class="btn" id="back" title="Back to all images" aria-label="Documents"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr">Documents</span></button>
       <div class="docname"><b id="dname"></b><label for="round">Version</label><input id="round" placeholder="v1" autocomplete="off"></div></div>
       <div class="bar-tools"><select class="pagepick" id="pagepick" aria-label="Page"></select>
       <div class="seg pal" role="group" aria-label="Mode" id="palette"><button data-pal="ui" aria-pressed="false" title="UI mode: screens and apps. Stamps for steps, taps, spacing and fixes">UI</button><button data-pal="id" aria-pressed="true" title="ID mode: industrial design and parts. Stamps for balloons, datums, finishes and holes">ID</button><button data-pal="ar" aria-pressed="false" title="AR mode: architecture. Stamps for door and window tags, references and electrical">AR</button></div>
@@ -703,18 +716,47 @@ const docLabel=d=>d?(d.round||d.name||"earlier set"):"earlier set";
 function prevDocOf(doc){if(doc.prev&&S.docs.get(doc.prev))return S.docs.get(doc.prev);for(const m of S.marks.values())if(m.doc===doc.id&&m.carriedFrom){const o=S.marks.get(m.carriedFrom);if(o&&S.docs.get(o.doc))return S.docs.get(o.doc)}return null}
 function nextDocOf(doc){for(const d of S.docs.values())if(d.prev===doc.id)return d;for(const m of S.marks.values())if(m.doc===doc.id&&m.carriedTo){const n=S.marks.get(m.carriedTo);if(n&&S.docs.get(n.doc))return S.docs.get(n.doc)}return null}
 function openCount(id){let n=0;for(const m of S.marks.values())if(m.doc===id&&isOpen(m))n++;return n}
+/* v34: library status. Each set says whose turn it is, from the same stages as the set's own flow panel. */
+function libStatus(d){if(PUBLIC||!colM)return null;
+  const L=loopStage(d),last=L.last,marks=[...S.marks.values()].filter(m=>m.doc===d.id),newer=nextDocOf(d);
+  const rv=marks.filter(needsReview).length,asks=marks.filter(m=>m.status==="ask"&&!m.review).length,dr=marks.filter(m=>!m.submissionId&&!m.carriedFrom&&m.status==="open").length,open=marks.filter(isOpen).length;
+  const age=last?Date.now()-(last.at||0):0,stale=last&&last.status==="submitted"&&age>15*60e3;
+  const claude=(what)=>last&&last.status==="submitted"?{who:stale?"stuck":"claude",text:stale?`Sent ${fmtTime(last.at)}, not picked up yet. Nudge it in the chat.`:`Sent ${fmtTime(last.at)}. Waiting for Claude to pick it up.`}:{who:"claude",text:`Claude is ${what}${last&&last.note?": "+last.note:"."}`};
+  if(newer&&!["replying","drawing","revbuild"].includes(L.key))return{who:"done",text:`Superseded by ${newer.round||newer.name||"a newer set"}.`};
+  switch(L.key){
+    case "replying":return claude("writing the response round");
+    case "drawing":return claude("drawing the next version");
+    case "revbuild":return claude("building the REV set");
+    case "revsaved":return{who:"done",text:`REV saved${last&&last.note?": "+last.note:"."}`};
+    case "commit":{const n=marks.filter(m=>needsReview(m)||(m.status==="ask"&&!m.review)).length;return{who:"you",text:n?`Waiting for your response: ${n} repl${n>1?"ies":"y"} to answer${asks?` (${asks} question${asks>1?"s":""})`:""}, then Commit changes.`:"Waiting for your response: press Commit changes."}}
+    case "ready":return{who:"you",text:"Next version is ready for your review."};
+    default:return dr?{who:"you",text:`Waiting for you: ${dr} draft markup${dr>1?"s":""} to submit.`}:(open||!last)?{who:"you",text:last?`Waiting for your review: ${open} open markup${open===1?"":"s"}.`:"New image. Waiting for your review."}:{who:"done",text:"Nothing open."}}}
+setInterval(()=>{if(!S.doc&&!PUBLIC)renderLibrary()},60e3);
+const WHO={you:"Your turn",claude:"With Claude",stuck:"Not picked up",done:"Settled"};
+function lstChip(st){return st?el("div",{class:"lst "+st.who},el("b",{text:WHO[st.who]}),el("span",{text:st.text})):null}
 function renderLibrary(){
   const box=$("#docs");box.innerHTML="";
   const docs=[...S.docs.values()].sort((a,b)=>(b.touchedAt||b.createdAt||0)-(a.touchedAt||a.createdAt||0));
-  $("#libstate").textContent=S.dbReady?`${docs.length} image${docs.length===1?"":"s"}`:(db?"Loading…":"");
-  if(!docs.length){box.append(el("div",{class:"empty",style:"padding:13px 21px"},el("b",{text:S.dbReady||!db?"No images yet.":"Loading documents…"}),document.createTextNode(S.dbReady||!db?"Paste a screen grab to start the first loop.":"")));return}
+  const sts=new Map(docs.map(d=>[d.id,libStatus(d)])),cnt=w=>docs.filter(d=>{const t=sts.get(d.id);return t&&t.who===w}).length;
+  const nYou=cnt("you"),nCl=cnt("claude")+cnt("stuck");
+  if(!PUBLIC){if(!window.__ttl)window.__ttl=document.title.replace(/^\(\d+\) /,"");document.title=(nYou?`(${nYou}) `:"")+window.__ttl}
+  $("#libstate").textContent=S.dbReady?`${docs.length} image${docs.length===1?"":"s"}${nYou?` · ${nYou} waiting on you`:""}${nCl?` · ${nCl} with Claude`:""}`:(db?"Loading…":"");
+  if(!docs.length){box.append(el("div",{class:"empty",style:"padding:13px 21px"},el("b",{text:S.dbReady||!db?"No images yet.":"Loading images…"}),document.createTextNode(S.dbReady||!db?"Paste a screen grab to start the first loop.":"")));return}
   /* Loop: group the library by project; each group folds, shows its newest set, and tucks older versions under a toggle with a purge button */
+  if(!PUBLIC&&S.dbReady&&docs.length){const act=docs.filter(d=>{const t=sts.get(d.id);return t&&t.who!=="done"});
+    const sum=el("div",{class:"libwait"});
+    if(!act.length)sum.append(el("b",{text:"All quiet. "}),document.createTextNode("Nothing is waiting on you or on Claude."));
+    for(const w of["you","stuck","claude"]){const l=act.filter(d=>sts.get(d.id).who===w);if(!l.length)continue;
+      const line=el("div",{class:"lw "+w},el("b",{text:w==="you"?"Waiting on you":w==="stuck"?"Not picked up":"With Claude"}));
+      l.forEach((d,i)=>{line.append(document.createTextNode(i?" · ":" "));line.append(el("button",{class:"link",type:"button",text:`${d.name||"Untitled"} ${d.round||""}`.trim(),title:sts.get(d.id).text,onclick:()=>{location.hash=`#d-${d.id}`}}))});
+      sum.append(line)}
+    box.append(sum)}
   const groups=new Map();for(const d of docs){const k=PUBLIC?"":(d.project||"").trim();if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}
   const keys=[...groups.keys()].sort((a,b)=>!a?1:!b?-1:a.localeCompare(b));
   const row=d=>{const n=openCount(d.id);const tot=[...S.marks.values()].filter(m=>m.doc===d.id).length;
     const stored=d.assetId?"Stored here":(local.has(d.id)?"This device only":"File not stored");
     return el("div",{class:"drow"},
-      libThumb(d),el("div",{style:"min-width:0"},el("div",{class:"nm",text:d.name||"Untitled image"}),el("div",{class:"sub",text:`${d.w&&d.h?d.w+" × "+d.h+" px":"Image"} · ${stored}${d.createdAt?" · added "+fmtTime(d.createdAt):""}`})),
+      libThumb(d),el("div",{style:"min-width:0"},el("div",{class:"nm",text:d.name||"Untitled image"}),el("div",{class:"sub",text:`${focusTag(d)}${d.w&&d.h?d.w+" × "+d.h+" px":"Image"} · ${stored}${d.createdAt?" · added "+fmtTime(d.createdAt):""}`}),lstChip(sts.get(d.id))),
       el("div",{class:"rd"},el("span",{text:"Version"}),el("span",{text:d.round||"—"})),
       el("div",{class:"rd"},el("span",{text:"Open"}),el("span",{text:`${n} of ${tot}`})),
       el("div",{class:"dact"},
@@ -727,7 +769,8 @@ function renderLibrary(){
     const hd=el("div",{class:"pgroup"+(shut?" shut":"")},
       el("button",{class:"pfold",type:"button","aria-expanded":String(!shut),onclick:()=>{libFold(k,!shut);renderLibrary()}},
         el("span",{class:"chev","aria-hidden":"true",text:"▾"}),el("span",{class:"pn",text:k||"No project"}),
-        el("span",{class:"pc",text:`${list.length} set${list.length>1?"s":""}${shut?" · latest "+(latest.round||latest.name||""):""}`})),
+        el("span",{class:"pc",text:`${list.length} set${list.length>1?"s":""}${shut?" · latest "+(latest.round||latest.name||""):""}`}),
+        (()=>{const t=list.map(d=>sts.get(d.id)).find(t=>t&&t.who!=="done");return t?el("span",{class:"pdot "+t.who,text:WHO[t.who]}):null})()),
       older.length?el("button",{class:"link",type:"button",title:`Delete the ${older.length} older version${older.length>1?"s":""} and keep ${latest.round||"the newest"}`,text:`Purge ${older.length} older`,onclick:e=>askPurge(e.currentTarget.closest(".pgroup"),k,latest,older)}):null);
     box.append(hd);if(shut)continue;
     if(!k){list.forEach(d=>box.append(row(d)));continue}
@@ -941,14 +984,17 @@ function buildTools(){
 function setTool(id){if(typeof cancelPoly==="function")cancelPoly();const t=TOOLS.find(x=>x.id===id);if(t&&t.pal&&t.pal!==S.pal)setPal(t.pal);S.tool=id;$("#table").dataset.tool=id;document.querySelectorAll("#toolbar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tool===id)));$("#hint").textContent=HINTS[id];if(S.stampShow)S.stampShow(id==="select"&&S.sel&&S.marks.get(S.sel));else $("#stamppick").hidden=id!=="stamp"}
 /* modes: UI (screens and apps), ID (industrial design and parts), AR (architecture). Every mode has the markup tools and Stamp;
    the mode picks which stamps are offered. Older saved values map over: me to ID, arch to AR. */
+/* the mode is the set's focus: it picks the drawing standard Claude builds the next version to */
+const FOCUS={ui:"ui",id:"mechanical-id",ar:"architectural"},STANDARD={ui:"UI, WOODWERD UI board",id:"ID, WOODWERD ME format (ASME Y14)",ar:"AR, WOODWERD Sheet (NCS)"};
 const PALS=["ui","id","ar"],palOf=v=>v==="me"?"id":v==="arch"?"ar":PALS.includes(v)?v:"";
 S.pal="id";
 function setPal(p,save=true){p=palOf(p)||"id";S.pal=p;document.querySelectorAll("#palette button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pal===p)));
   document.querySelectorAll("#toolbar button").forEach(b=>{const t=TOOLS.find(x=>x.id===b.dataset.tool);b.hidden=!!(t&&t.pal&&t.pal!==p)});
-  if(save){store.set("ww-pal",p);if(S.doc)store.set("ww-pal-"+S.doc.id,p)}
+  if(save){store.set("ww-pal",p);if(S.doc){store.set("ww-pal-"+S.doc.id,p);const f=FOCUS[p];if(S.doc.focus!==f){S.doc.focus=f;saveLocal();if(colD)colD.doc(S.doc.id).update({focus:f}).then(saved,failSave)}}}
   if(S.stampMode)S.stampMode();
   const t=TOOLS.find(x=>x.id===S.tool);if(t&&t.pal&&t.pal!==p)setTool("cloud")}
-function docPal(d){const v=palOf(store.get("ww-pal-"+d.id));if(v)return v;const f=(d.focus||"").toLowerCase();
+function focusTag(d){const k=d&&Object.keys(FOCUS).find(x=>FOCUS[x]===(d.focus||"").toLowerCase());return k?k.toUpperCase()+" · ":""}
+function docPal(d){const f=(d.focus||"").toLowerCase();const k=Object.keys(FOCUS).find(x=>FOCUS[x]===f);if(k)return k;const v=palOf(store.get("ww-pal-"+d.id));if(v)return v;
   if(/\b(ui|ux|app|screen|interface|web|dashboard)\b/.test(f))return"ui";if(/arch|interior|elec|lighting|floor|residen/.test(f))return"ar";if(/mech|machin|fab|part|product|industrial|enclosure/.test(f))return"id";return palOf(store.get("ww-pal"))||"id"}
 document.querySelectorAll("#palette button").forEach(b=>b.onclick=()=>setPal(b.dataset.pal));
 (function(){const btn=$("#stampsym"),grid=$("#symgrid"),tag=$("#stamptag");if(!window.WWSTAMPS)return;
@@ -967,21 +1013,22 @@ document.querySelectorAll("#palette button").forEach(b=>b.onclick=()=>setPal(b.d
     const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:4,ArrowUp:-4}[e.key];if(d){e.preventDefault();const j=Math.max(0,Math.min(bs.length-1,i+d));bs[j].focus()}});
   document.addEventListener("pointerdown",e=>{if(!grid.hidden&&!e.target.closest(".symwrap"))close()},true);
   addEventListener("resize",()=>close());
-  const syncTag=()=>{const x=WWSTAMPS.byId[S.stamp];tag.disabled=!!x.notag;tag.value=x.notag?"":(tags[S.stamp]??x.tag)};
+  const TK=()=>S.pal+":"+S.stamp+(S.stamp==="rev"&&S.doc?":"+S.doc.id:"");
+  const syncTag=()=>{const x=WWSTAMPS.byId[S.stamp];tag.disabled=!!x.notag;tag.value=x.notag?"":(tags[TK()]??(WWSTAMPS.defTag?WWSTAMPS.defTag(S.stamp,S.pal,S.doc&&S.doc.round):x.tag))};
   function pick(id){const m=S.tool==="select"&&S.sel&&S.marks.get(S.sel);face(id);if(m&&m.type==="stamp"){patch(m.id,{sym:id});return}
     S.stamp=id;store.set("ww-stamp",id);syncTag()}
   /* the stamps offered follow the mode; if the current one isn't in it, take the mode's first */
   S.stampMode=()=>{if(!WWSTAMPS.inMode(S.stamp,S.pal)){const g=WWSTAMPS.GROUPS.find(g=>g.modes.includes(S.pal));if(g){S.stamp=g.items[0].id;store.set("ww-stamp",S.stamp)}}
     if(!(S.tool==="select"&&S.sel&&(S.marks.get(S.sel)||{}).type==="stamp")){face(S.stamp);syncTag()}if(!grid.hidden)build()};
   face(S.stamp);syncTag();
-  tag.addEventListener("input",()=>{const m=S.tool==="select"&&S.sel&&S.marks.get(S.sel);if(!m)tags[S.stamp]=tag.value;if(m&&m.type==="stamp"){clearTimeout(tag._t);tag._t=setTimeout(()=>patch(m.id,{tag:tag.value.trim()}),400)}});
-  S.stampTag=()=>tag.value.trim();S.stampStep=()=>{const v=WWSTAMPS.nextTag(tag.value.trim());tags[S.stamp]=v;tag.value=v};
+  tag.addEventListener("input",()=>{const m=S.tool==="select"&&S.sel&&S.marks.get(S.sel);if(!m)tags[TK()]=tag.value;if(m&&m.type==="stamp"){clearTimeout(tag._t);tag._t=setTimeout(()=>patch(m.id,{tag:tag.value.trim()}),400)}});
+  S.stampTag=()=>tag.value.trim();S.stampStep=()=>{if(S.stamp==="rev")return;const v=WWSTAMPS.nextTag(tag.value.trim());tags[TK()]=v;tag.value=v};
   /* with Select, picking a stamp shows its symbol and tag here so they can be changed */
   S.stampShow=m=>{const on=S.tool==="stamp"||(S.tool==="select"&&m&&m.type==="stamp");$("#stamppick").hidden=!on;if(!on)close();
     if(m&&m.type==="stamp"&&S.tool==="select"){face(m.sym);tag.disabled=!!(WWSTAMPS.byId[m.sym]||{}).notag;tag.value=m.tag||""}else if(S.tool==="stamp"){face(S.stamp);syncTag()}}})();
 $("#scale").addEventListener("change",e=>{if(S.doc)store.set("ww-scale-"+S.doc.id,e.target.value)});
 $("#back").onclick=()=>showLibrary();
-$("#round").addEventListener("change",async e=>{if(!S.doc)return;S.doc.round=e.target.value.trim();saveLocal();if(colD){try{await colD.doc(S.doc.id).update({round:S.doc.round});saved()}catch(err){failSave(err)}}});
+$("#round").addEventListener("change",async e=>{if(!S.doc)return;S.doc.round=e.target.value.trim();saveLocal();if(S.stampShow&&S.tool==="stamp")S.stampShow();if(colD){try{await colD.doc(S.doc.id).update({round:S.doc.round});saved()}catch(err){failSave(err)}}});
 
 /* ---------- view ---------- */
 const T=$("#table");
@@ -1392,9 +1439,9 @@ function updateSubmit(){
    kind: "edits" (markups -> response round), "commit" (responses -> next set), "rev" (build REV and save set). */
 const STAGES=[["review","Feedback","Waiting for design feedback: mark up the image"],["replying","Replies","Claude is writing the response round"],
   ["commit","Commit","Waiting for your commit to the changes"],["drawing","Drawing","Claude is working on the changes"],
-  ["ready","Re-review","Next set ready for another review"],["revbuild","REV","Build REV and save set"]];
+  ["ready","Re-review","Next version ready for another review"],["revbuild","REV","Build REV and save set"]];
 function subKind(s){return s.kind||((s.count||0)>0?"edits":"commit")}
-function loopStage(){const last=lastSubFor(S.doc.id),newer=nextDocOf(S.doc);
+function loopStage(doc=S.doc){const last=lastSubFor(doc.id),newer=nextDocOf(doc);
   const rev=last&&last.revision&&last.revision.doc?last.revision:(newer?{doc:newer.id,name:newer.name,round:newer.round}:null);
   if(!last)return{key:newer?"ready":"review",last,rev};
   const k=subKind(last),done=last.status==="replied";
@@ -1501,6 +1548,7 @@ $("#confirmyes").onclick=async()=>{
     if(FLAT)text+=` Marked-up image: asset ${FLAT}.`;
     if(d.length)text+=`\n${d.length} new markup${d.length>1?"s":""}. Post a response round${doc.round?" ("+doc.round+"r)":""}: reply under each one with the planned change or a question. No drawings yet.\n`+lines.join("\n");
     if(rs.length)text+=`\nMy responses to your replies. Make the approved changes and deliver the next image version; reply first on any rework note that changes the plan.\n`+rl.join("\n");
+    text+=`\nStandard: ${STANDARD[S.pal]||STANDARD.id} (focus ${FOCUS[S.pal]||"mechanical-id"}).`;
     if(chat)text=routeLine(chat)+text;
     if(new TextEncoder().encode(text).length>3900)text=text.slice(0,1300)+"\n… (full list in the markups data)";
     S.lastSendText=text;
@@ -1579,7 +1627,7 @@ if(!PUBLIC)(async()=>{
     colM=db.collection("markups");colD=db.collection("docs");
     db.collection("rounds").onSnapshot(sn=>{S.rounds=new Map(sn.docs.map(d=>[d.id,{...d.data(),id:d.id}]));renderLog()},()=>{});
     db.collection("inputs").onSnapshot(sn=>{const prev=S.inputs;S.inputs=new Map(sn.docs.map(d=>{const v=d.data()||{},mine=prev.get(d.id);return[d.id,mine&&(mine.updatedAt||0)>(v.updatedAt||0)?{...v,values:{...(v.values||{}),...(mine.values||{})},updatedAt:mine.updatedAt}:v]}));for(const[k,v]of prev)if(!S.inputs.has(k))S.inputs.set(k,v);renderInputs()},()=>{});
-    db.collection("submissions").orderBy("at","desc").limit(100).onSnapshot(sn=>{S.subs=new Map(sn.docs.map(d=>[d.id,{...d.data(),id:d.id}]));updateSubmit()},()=>{});
+    db.collection("submissions").orderBy("at","desc").limit(100).onSnapshot(sn=>{S.subs=new Map(sn.docs.map(d=>[d.id,{...d.data(),id:d.id}]));updateSubmit();if(!S.doc)renderLibrary()},()=>{});
     let gotD=false,gotM=false;
     colD.onSnapshot(sn=>{
       clearTimeout(timer);
