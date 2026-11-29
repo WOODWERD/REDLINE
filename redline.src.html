@@ -46,7 +46,7 @@ button:disabled{cursor:default;opacity:.45}
 .strip .kit{display:flex;align-items:center;gap:var(--s8);white-space:nowrap;font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase;color:var(--accent-text);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;display:inline-block}
 .strip .pitch{color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.tools-menu{position:relative}
+.tools-menu{position:relative;margin-left:auto}
 .tools-menu summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s8);border:1px solid var(--line-strong);border-radius:var(--r-ctl);white-space:nowrap;color:var(--ink)}
 .tools-menu summary::-webkit-details-marker{display:none}
 .tools-menu summary:hover{background:var(--surface)}
@@ -58,6 +58,9 @@ button:disabled{cursor:default;opacity:.45}
 .menu li .nm{font-weight:600}
 .menu li .ln{grid-column:2;color:var(--ink-soft);font-size:var(--t-cap)}
 .menu li .here{font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text);margin-left:var(--s5)}
+.menu li a.nm{color:inherit;text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+.menu li a.nm:hover{text-decoration-color:var(--accent)}
+.toloop{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;font-size:var(--t-cap);white-space:nowrap}
 .menu li .mk{width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);transform:translateY(-1px)}
 .menu li.cur .mk{background:var(--accent);border-color:var(--accent)}
 
@@ -382,7 +385,7 @@ button:disabled{cursor:default;opacity:.45}
           <li><span class="mk"></span><span class="nm">Media Ctrl</span><span class="ln">A desk remote for media playback.</span></li>
           <li><span class="mk"></span><span class="nm">Claude Ctrl</span><span class="ln">A desk controller for Claude.</span></li></ul></div>
         <div><h4>Phone <span>· no board needed</span></h4><ul><li><span class="mk"></span><span class="nm">CtrlClock</span><span class="ln">A clock app for the phone.</span></li></ul></div>
-        <div><h4>Review <span>· drawing sets</span></h4><ul><li class="cur" aria-current="page"><span class="mk"></span><span><span class="nm"><span class="claude-only">Loop</span><span class="public-only">Redline Ctrl</span></span><span class="here">You are here</span></span><span class="ln"><span class="claude-only">Review a drawing set with Claude: mark up, submit, get the next rev.</span><span class="public-only">Mark up any PDF and send it back.</span></span></li></ul></div>
+        <div><h4>Review <span>· drawing sets</span></h4><ul><li class="cur" aria-current="page"><span class="mk"></span><span><span class="nm"><span class="claude-only">Loop</span><span class="public-only">Redline Ctrl</span></span><span class="here">You are here</span></span><span class="ln"><span class="claude-only">Review a drawing set with Claude: mark up, submit, get the next rev.</span><span class="public-only">Mark up any PDF and send it back.</span></span></li><li class="public-only"><span class="mk"></span><a class="nm" href="loop/">WOODWERD Loop</a><span class="ln">This page run with Claude: mark up, submit, and Claude sends back the next revision. Setup and skill.</span></li><li class="claude-only"><span class="mk"></span><a class="nm" href="https://woodwerd.github.io/REDLINE/" target="_blank" rel="noopener">Redline Ctrl</a><span class="ln">The public version: anyone can mark up a PDF and send it back.</span></li></ul></div>
       </div>
     </details>
   </div>
@@ -391,10 +394,11 @@ button:disabled{cursor:default;opacity:.45}
     <div class="prod">
       <img class="appicon claude-only" src="img/loop-icon.svg" alt="" width="34" height="34"><h1><span class="claude-only">LOOP</span><span class="public-only">REDLINE CTRL</span></h1>
       <span class="purpose claude-only">Mark up a drawing set and send the markups to Claude.</span><span class="purpose public-only" id="ppurpose">Mark up a PDF, then download it or share it back.</span>
-      <span class="ver" title="Loop release 31, Nov 28, 2026">v31</span>
+      <span class="ver" title="Loop release 32, Nov 28, 2026">v32</span>
     </div>
     <div class="sp"></div>
     <span class="live" id="live"><span class="sdot pulse attention" id="livedot"></span><span id="livetxt">Connecting…</span></span>
+    <a class="toloop public-only" href="loop/" title="Run this page with Claude as a review cycle">WOODWERD Loop</a>
     <details class="guide" id="guide">
       <summary>Guide</summary>
       <div class="pop">
