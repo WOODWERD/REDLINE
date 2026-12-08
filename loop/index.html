@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>WOODWERD Loop</title>
-<meta name="description" content="WOODWERD Loop: a drawing review cycle with Claude. Mark up, submit, get the next revision, repeat.">
+<meta name="description" content="WOODWERD Loop: a drawing review cycle with Claude. Mark up a set, Claude revises it and replies under each markup, and you review the next revision. Shown on the Terlingua Concept.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="img/loop-icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="img/loop-icon-32.png">
@@ -16,58 +16,94 @@
 @font-face{font-family:"JetBrains Mono";font-weight:400;font-display:swap;src:url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2")}
 :root{
   --accent:#C4944A; --accent-text:#8A5F22; --accent-tint:#F0E2C8;
-  --ground:#F9F7F3; --surface:#FFFFFF; --ink:#0C0B09; --ink-soft:#5D6267; --line:#E2E0DA; --line-strong:#C9C7C0; --on-ink:#F9F7F3; --ok:#2F9E5F;
+  --ground:#F9F7F3; --surface:#FFFFFF; --ink:#0C0B09; --ink-soft:#5D6267; --line:#E2E0DA; --line-strong:#C9C7C0; --on-ink:#F9F7F3;
+  --ok:#2F9E5F; --attention:#FF9F43; --fault:#D0453A; --pending:#F2C94C;
+  --sheet:#FFFFFF;
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
   --b:16px; --t-micro:calc(var(--b)*.618); --t-cap:calc(var(--b)*.786); --t-h3:calc(var(--b)*1.272); --t-h2:calc(var(--b)*1.618); --t-h1:calc(var(--b)*2.618);
-  --s5:5px; --s8:8px; --s13:13px; --s21:21px; --s34:34px; --s55:55px; --r-ctl:8px; --r-box:13px;
+  --s3:3px; --s5:5px; --s8:8px; --s13:13px; --s21:21px; --s34:34px; --s55:55px; --s89:89px; --r-ctl:8px; --r-box:13px;
+  --shadow:0 13px 34px rgba(12,11,9,.10);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent-text:#D4A85E;--accent-tint:#3A2E16;--ground:#141311;--surface:#1C1A17;--ink:#ECEAE6;--ink-soft:#A3A8AD;--line:#2A2C2F;--line-strong:#3A3D41;--on-ink:#141311;color-scheme:dark}}
-:root[data-theme="dark"]{--accent-text:#D4A85E;--accent-tint:#3A2E16;--ground:#141311;--surface:#1C1A17;--ink:#ECEAE6;--ink-soft:#A3A8AD;--line:#2A2C2F;--line-strong:#3A3D41;--on-ink:#141311;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent-text:#D4A85E;--accent-tint:#3A2E16;--ground:#141311;--surface:#1C1A17;--ink:#ECEAE6;--ink-soft:#A3A8AD;--line:#2A2C2F;--line-strong:#3A3D41;--on-ink:#141311;--shadow:0 13px 34px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{--accent-text:#D4A85E;--accent-tint:#3A2E16;--ground:#141311;--surface:#1C1A17;--ink:#ECEAE6;--ink-soft:#A3A8AD;--line:#2A2C2F;--line-strong:#3A3D41;--on-ink:#141311;--shadow:0 13px 34px rgba(0,0,0,.45);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:var(--b);line-height:1.55}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:var(--b);line-height:1.55;overflow-x:hidden}
+img{max-width:100%}
 a{color:var(--accent-text);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gut{padding-inline:max(16px,env(safe-area-inset-left,0px))}
-.wrap{max-width:860px;margin:0 auto}
+.wrap{max-width:1100px;margin:0 auto}
+.narrow{max-width:68ch}
+
+/* toolkit strip */
 .strip{border-bottom:1px solid var(--line);font-size:var(--t-cap);padding-block:var(--s8)}
+.strip .wrap{display:flex;gap:var(--s13);align-items:center;flex-wrap:wrap}
 .kit{font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase;color:var(--accent-text);font-weight:600;display:flex;align-items:center;gap:var(--s8)}
+.pitch{color:var(--ink-soft)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
-.appicon{width:89px;height:89px;flex:none;display:block}
+
+/* product header */
+header.hero{border-bottom:2px solid var(--accent);padding-block:var(--s55) var(--s34)}
 .herohd{display:flex;align-items:center;gap:var(--s21)}
-@media (max-width:560px){.appicon{width:55px;height:55px}.herohd{gap:var(--s13)}}
-header.hero{border-bottom:2px solid var(--accent);padding-block:var(--s34) var(--s21)}
-h1{font-size:var(--t-h1);letter-spacing:.14em;font-weight:500;margin:0;line-height:1.1}
-.lede{font-size:var(--t-h3);color:var(--ink-soft);margin:var(--s13) 0 0;max-width:40ch}
-section{padding-block:var(--s34);border-bottom:1px solid var(--line)}
-h2{font-size:var(--t-h2);font-weight:600;margin:0 0 var(--s13);display:flex;gap:var(--s13);align-items:baseline}
-h2 .no{font-family:var(--mono);font-size:var(--t-cap);color:var(--accent-text);font-weight:400}
-p{margin:0 0 var(--s13);max-width:68ch}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s21);margin-top:var(--s21)}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-box);padding:var(--s21);display:grid;gap:var(--s8);align-content:start}
-.card h3{margin:0;font-size:var(--t-h3);font-weight:600}
-.card .who{font-family:var(--mono);font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
-.card p{margin:0;color:var(--ink-soft)}
-.btn{display:inline-flex;align-items:center;gap:var(--s8);border:1px solid var(--ink);background:var(--ink);color:var(--on-ink);border-radius:var(--r-ctl);padding:var(--s8) var(--s21);font-weight:600;text-decoration:none;justify-self:start;margin-top:var(--s8)}
+.appicon{width:89px;height:89px;flex:none;display:block}
+h1{font-size:var(--t-h1);letter-spacing:.14em;font-weight:500;margin:0;line-height:1.1;display:flex;align-items:baseline;gap:var(--s13);flex-wrap:wrap}
+.ver{font-family:var(--mono);font-size:var(--t-cap);letter-spacing:0;color:var(--ink-soft);border:1px solid var(--line-strong);border-radius:var(--r-ctl);padding:0 var(--s8);font-weight:400}
+.lede{font-size:var(--t-h3);color:var(--ink-soft);margin:var(--s13) 0 0;max-width:46ch;line-height:1.45}
+.ctas{display:flex;gap:var(--s13);flex-wrap:wrap;margin-top:var(--s21)}
+.btn{display:inline-flex;align-items:center;gap:var(--s8);border:1px solid var(--ink);background:var(--ink);color:var(--on-ink);border-radius:var(--r-ctl);padding:var(--s8) var(--s21);font-weight:600;text-decoration:none;min-height:44px}
+.btn:hover{opacity:.88}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
-.cycle{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s8);margin:var(--s21) 0 0;padding:0;list-style:none;counter-reset:c}
-.cycle li{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r-ctl);padding:var(--s13);font-size:var(--t-cap);counter-increment:c}
-.cycle li::before{content:counter(c);display:block;font-family:var(--mono);color:var(--accent-text);margin-bottom:var(--s5)}
-.cycle li b{display:block;font-size:var(--b);margin-bottom:var(--s5)}
-.back{font-family:var(--mono);font-size:var(--t-cap);color:var(--ink-soft);margin-top:var(--s13)}
-ol.steps{padding-left:1.3em;margin:var(--s13) 0 0;display:grid;gap:var(--s13);max-width:68ch}
-ol.steps li::marker{font-family:var(--mono);color:var(--accent-text)}
-code,kbd{font-family:var(--mono);font-size:.88em;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-.note{font-size:var(--t-cap);color:var(--ink-soft);border-left:3px solid var(--line-strong);padding-left:var(--s13);margin-top:var(--s21)}
-table{border-collapse:collapse;width:100%;font-size:var(--t-cap);margin-top:var(--s13)}
-th,td{text-align:left;padding:var(--s8);border-bottom:1px solid var(--line);vertical-align:top}
-th{font-family:var(--mono);font-weight:400;font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
-td.y{color:var(--ok);font-weight:600}
-footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft);display:flex;gap:var(--s13);align-items:center;flex-wrap:wrap}
-.badge{width:74px;height:30px;background:var(--ink);-webkit-mask:url("../img/woodwerd-badge.png") center/contain no-repeat;mask:url("../img/woodwerd-badge.png") center/contain no-repeat}
-.tag{font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase}
+.btn.ghost:hover{border-color:var(--ink);opacity:1}
+
+/* screenshots */
+.frame{margin:var(--s34) 0 0;border:1px solid var(--line-strong);border-radius:var(--r-box);overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.frame .bar{display:flex;align-items:center;gap:var(--s8);padding:var(--s8) var(--s13);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.frame .bar i{width:8px;height:8px;border-radius:50%;border:1px solid var(--line-strong);display:inline-block}
+.frame .bar span{margin-left:var(--s8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.frame img,.frame picture{display:block;width:100%;height:auto}
+.shot{position:relative}
+
+/* case strip under hero */
+.case{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:var(--r-box);background:var(--surface);margin-top:var(--s21);overflow:hidden}
+.case div{padding:var(--s13) var(--s21);border-left:1px solid var(--line)}
+.case div:first-child{border-left:0}
+.case b{display:block;font-family:var(--mono);font-weight:400;font-size:var(--t-h2);font-variant-numeric:tabular-nums;line-height:1.2}
+.case span{font-size:var(--t-cap);color:var(--ink-soft)}
+.shown{font-size:var(--t-cap);color:var(--ink-soft);margin-top:var(--s13)}
+
+/* sections */
+section{padding-block:var(--s55);border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:var(--t-cap);color:var(--accent-text);display:block;margin-bottom:var(--s5)}
+h2{font-size:var(--t-h2);font-weight:600;margin:0 0 var(--s13);line-height:1.25}
+h3{font-size:var(--t-h3);font-weight:600;margin:0 0 var(--s8)}
+p{margin:0 0 var(--s13);max-width:68ch}
+.soft{color:var(--ink-soft)}
+.cap{font-size:var(--t-cap);color:var(--ink-soft);margin-top:var(--s8)}
+
+/* project */
+.proj{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--s34);align-items:start;margin-top:var(--s21)}
+.render{margin:0;border-radius:var(--r-box);overflow:hidden;border:1px solid var(--line)}
+.render img{display:block;width:100%;height:auto}
+.render figcaption{font-size:var(--t-cap);color:var(--ink-soft);padding:var(--s8) var(--s13);background:var(--surface);border-top:1px solid var(--line)}
+.quote{font-size:var(--t-h3);line-height:1.45;margin:0 0 var(--s21);border-left:3px solid var(--accent);padding-left:var(--s21)}
+dl.data{display:grid;grid-template-columns:auto 1fr;gap:var(--s8) var(--s21);margin:0;font-size:var(--t-cap)}
+dl.data dt{color:var(--ink-soft)}
+dl.data dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sheets{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s13);margin-top:var(--s34);padding:0;list-style:none}
+.sheets li{background:var(--sheet);border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden;display:flex;flex-direction:column}
+.sheets .im{aspect-ratio:4/3;position:relative;background:#fff}
+.sheets img{position:absolute;inset:var(--s8);width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.sheets .lab{padding:var(--s8) var(--s13);border-top:1px solid var(--line);background:var(--surface);font-size:var(--t-cap);color:var(--ink-soft);margin-top:auto}
+.sheets .lab b{font-family:var(--mono);font-weight:400;color:var(--ink);margin-right:var(--s8)}
+
+/* cycle diagram */
 .loopfig{margin:var(--s21) 0 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-box);padding:var(--s13)}
 .loopfig svg{display:block;width:100%;height:auto;max-width:640px;margin:0 auto}
-.lp-track{fill:none;stroke:var(--accent);stroke-width:3}
+.lp-track{fill:none;stroke:var(--accent);stroke-width:3;stroke-dasharray:10 8;animation:run 1.6s linear infinite}
+@keyframes run{to{stroke-dashoffset:-36}}
+@media (prefers-reduced-motion:reduce){.lp-track{animation:none;stroke-dasharray:none}}
 .lp-arrow{fill:var(--accent)}
 .lp-box{fill:var(--ground);stroke:var(--line-strong);stroke-width:1.5}
 .lp-box.cl{fill:var(--accent-tint);stroke:var(--accent)}
@@ -76,29 +112,157 @@ footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft);dis
 .lp-who{font-family:var(--mono);font-size:12px;letter-spacing:.14em;fill:var(--ink-soft)}
 .lp-c1{font-family:var(--sans);font-size:34px;font-weight:500;letter-spacing:.14em;fill:var(--ink)}
 .lp-c2{font-family:var(--sans);font-size:15px;fill:var(--ink-soft)}
-.shot{position:relative;margin:var(--s21) 0 0;border:1px solid var(--line-strong);border-radius:var(--r-box);overflow:hidden;background:var(--surface);box-shadow:0 8px 30px rgba(12,11,9,.08)}
-.shot img{display:block;width:100%;height:auto}
+.cycle{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s8);margin:var(--s21) 0 0;padding:0;list-style:none;counter-reset:c}
+.cycle li{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r-ctl);padding:var(--s13);font-size:var(--t-cap);counter-increment:c;color:var(--ink-soft)}
+.cycle li::before{content:counter(c,decimal-leading-zero);display:block;font-family:var(--mono);color:var(--accent-text);margin-bottom:var(--s5)}
+.cycle li b{display:block;font-size:var(--b);margin-bottom:var(--s5);color:var(--ink)}
+.back{font-family:var(--mono);font-size:var(--t-cap);color:var(--ink-soft);margin-top:var(--s13)}
+
+/* round up close */
+.round{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s21);align-items:start;margin-top:var(--s21)}
+.round .frame{margin:0}
 .pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--accent);color:#0C0B09;font:600 13px/28px var(--mono);text-align:center;box-shadow:0 0 0 3px var(--surface),0 2px 8px rgba(0,0,0,.3)}
 .legend{list-style:none;padding:0;margin:var(--s21) 0 0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s13) var(--s21)}
 .legend li{display:grid;grid-template-columns:28px 1fr;gap:var(--s13);align-items:start;font-size:var(--t-cap);color:var(--ink-soft)}
 .legend .pin{position:static;transform:none}
 .legend b{display:block;color:var(--ink);font-size:var(--b)}
-.cap{font-size:var(--t-cap);color:var(--ink-soft);margin-top:var(--s8)}
-@media (max-width:700px){.legend{grid-template-columns:1fr}.pin{width:20px;height:20px;font-size:10px;line-height:20px}.legend .pin{width:28px;height:28px;font-size:13px;line-height:28px}}
-@media (max-width:700px){.pair{grid-template-columns:1fr}.cycle{grid-template-columns:1fr 1fr}:root{--t-h1:calc(var(--b)*2)}}
+.marks{list-style:none;padding:0;margin:0;display:grid;gap:var(--s8)}
+.marks li{display:grid;grid-template-columns:auto 1fr;gap:var(--s13);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:var(--s13);font-size:var(--t-cap);color:var(--ink-soft)}
+.marks .n{width:24px;height:24px;border-radius:50%;background:#e0261b;color:#fff;font:600 12px/24px var(--mono);text-align:center}
+.marks b{color:var(--ink);font-weight:600}
+.marks .re{display:block;margin-top:var(--s5);padding-left:var(--s8);border-left:3px solid var(--ok)}
+.chip{display:inline-block;font-family:var(--mono);font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;border-radius:5px;padding:1px var(--s5);margin-left:var(--s5);vertical-align:1px}
+.chip.rv{background:var(--ok);color:#fff}
+.chip.dr{background:var(--pending);color:#0C0B09}
+
+/* evolution */
+.evo{margin-top:var(--s21);display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s21);align-items:start}
+.evo .stage{position:relative;background:#fff;border:1px solid var(--line-strong);border-radius:var(--r-box);overflow:hidden;box-shadow:var(--shadow);aspect-ratio:1600/1349}
+.evo .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s ease}
+.evo .stage img.on{opacity:1}
+.evo .stage .tag{position:absolute;left:var(--s13);top:var(--s13);background:var(--ink);color:var(--on-ink);font:400 var(--t-cap) var(--mono);border-radius:var(--r-ctl);padding:var(--s3) var(--s8)}
+@media (prefers-reduced-motion:reduce){.evo .stage img{transition:none}}
+.revs{list-style:none;padding:0;margin:0;display:grid;gap:var(--s5)}
+.revs button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:76px 1fr;gap:var(--s13);width:100%;padding:var(--s13);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);cursor:pointer;font-size:var(--t-cap);color:var(--ink-soft);min-height:44px}
+.revs button:hover{border-color:var(--line-strong)}
+.revs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.revs button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+.revs .no{font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.revs b{display:block;color:var(--ink);font-weight:600}
+.scrub{display:flex;align-items:center;gap:var(--s13);margin-top:var(--s13)}
+.scrub input{flex:1;accent-color:var(--accent)}
+.scrub output{font-family:var(--mono);font-size:var(--t-cap);min-width:7ch;text-align:right}
+.nojs .scrub{display:none}
+
+/* tools and standards */
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s8);margin:var(--s21) 0 0;padding:0;list-style:none}
+.tools li{display:flex;align-items:center;gap:var(--s13);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);padding:var(--s8) var(--s13);font-size:var(--t-cap)}
+.tools svg{width:21px;height:21px;flex:none;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s21);margin-top:var(--s34)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-box);padding:var(--s21);display:grid;gap:var(--s8);align-content:start}
+.card h3{margin:0}
+.card .who{font-family:var(--mono);font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.card p{margin:0;color:var(--ink-soft);font-size:var(--t-cap)}
+.card ul{margin:0;padding-left:1.1em;font-size:var(--t-cap);color:var(--ink-soft)}
+.card ul b{color:var(--ink);font-family:var(--mono);font-weight:400}
+.card .btn{justify-self:start;margin-top:var(--s8)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s21);margin-top:var(--s21)}
+.split{display:grid;grid-template-columns:1fr 1.4fr;gap:var(--s34);align-items:center;margin-top:var(--s21)}
+.split .frame{margin:0}
+
+ol.steps{padding-left:1.3em;margin:var(--s13) 0 0;display:grid;gap:var(--s13);max-width:68ch}
+ol.steps li::marker{font-family:var(--mono);color:var(--accent-text)}
+code,kbd{font-family:var(--mono);font-size:.88em;background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.note{font-size:var(--t-cap);color:var(--ink-soft);border-left:3px solid var(--line-strong);padding-left:var(--s13);margin-top:var(--s21);max-width:68ch}
+.tablewrap{overflow-x:auto;margin-top:var(--s13)}
+table{border-collapse:collapse;width:100%;font-size:var(--t-cap);min-width:520px}
+th,td{text-align:left;padding:var(--s8);border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-weight:400;font-size:var(--t-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+td.y{color:var(--ok);font-weight:600}
+td.n{color:var(--ink-soft)}
+footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft)}
+.badge{width:83px;height:34px;background:var(--ink-soft);-webkit-mask:url("../img/woodwerd-badge.png") center/contain no-repeat;mask:url("../img/woodwerd-badge.png") center/contain no-repeat}
+.tagline{font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase}
+
+@media (max-width:900px){
+  .proj,.round,.evo,.split{grid-template-columns:1fr}
+  .sheets{grid-template-columns:1fr 1fr}
+  .trio{grid-template-columns:1fr}
+}
+@media (max-width:700px){
+  :root{--t-h1:calc(var(--b)*2);--t-h2:calc(var(--b)*1.272);--t-h3:calc(var(--b)*1.125)}
+  header.hero{padding-block:var(--s34) var(--s21)}
+  .appicon{width:55px;height:55px}.herohd{gap:var(--s13)}
+  section{padding-block:var(--s34)}
+  .pair{grid-template-columns:1fr}
+  .cycle{grid-template-columns:1fr 1fr}
+  .case{grid-template-columns:1fr 1fr}
+  .case div:nth-child(3){border-left:0}
+  .case div:nth-child(n+3){border-top:1px solid var(--line)}
+  .legend{grid-template-columns:1fr}
+  .pin{width:20px;height:20px;font-size:10px;line-height:20px}
+  .legend .pin{width:28px;height:28px;font-size:13px;line-height:28px}
+  .pitch{display:none}
+}
 </style>
 </head>
-<body>
-<div class="strip gut"><div class="wrap"><span class="kit"><span class="dot" aria-hidden="true"></span>Ctrl · a WOODWERD toolkit</span></div></div>
+<body class="nojs">
+<script>document.body.classList.remove("nojs")</script>
+<div class="strip gut"><div class="wrap"><span class="kit"><span class="dot" aria-hidden="true"></span>Ctrl · a WOODWERD toolkit</span><span class="pitch">Small instruments for the bench, the desk and the drawing set.</span></div></div>
+
 <header class="hero gut"><div class="wrap">
-  <div class="herohd"><img class="appicon" src="img/loop-icon.svg" alt="" width="89" height="89"><div><h1>LOOP</h1>
-  <p class="lede">A drawing review cycle with Claude. You mark up a set, Claude does the work and sends the next revision, and you review it again.</p></div></div>
+  <div class="herohd"><img class="appicon" src="img/loop-icon.svg" alt="" width="89" height="89"><div>
+    <h1>LOOP <span class="ver">v38</span></h1>
+    <p class="lede">A drawing review cycle with Claude. You mark up the set, Claude revises the drawings and answers under every markup, and you review the next revision.</p>
+  </div></div>
+  <div class="ctas"><a class="btn" href="#install">Set up Loop</a><a class="btn ghost" href="../">Try Redline Ctrl, no account</a></div>
+
+  <figure class="frame" style="margin-inline:0">
+    <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Loop · Terlingua Concept · X1.0.17 · A-101 Floor plan</span></div>
+    <picture><source srcset="img/ui-full-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/ui-full.webp" width="2000" height="1069" alt="Loop open on the Terlingua Concept floor plan, sheet A-101 of 22. Red markups on the plan: a cloud around the kitchen island, a hatched closet, a centerline through the courtyard and a dimension across the great room. The markup list on the right shows Claude's reply to the kitchen markup with Accept and close and Not right, rework buttons."></picture>
+  </figure>
+  <div class="case" role="list">
+    <div role="listitem"><b>22</b><span>sheets in the set</span></div>
+    <div role="listitem"><b>X1.0.17</b><span>the 17th issue, drawn with Claude</span></div>
+    <div role="listitem"><b>4</b><span>Loop review rounds so far</span></div>
+    <div role="listitem"><b>1</b><span>shared plan model behind every sheet</span></div>
+  </div>
+  <p class="shown">Every picture on this page is the real Terlingua Concept set, a WOODWERD design concept, in a live review.</p>
 </div></header>
+
 <main class="gut"><div class="wrap">
 
-<section>
-  <h2><span class="no">01</span>The cycle</h2>
-  <p>Loop keeps one conversation going on a drawing set. You and Claude take turns, and the page always shows whose turn it is.</p>
+<section id="project">
+  <span class="eyebrow">01 · The set on this page</span>
+  <h2>Terlingua Concept</h2>
+  <p class="soft">An off-grid ICON 3D-printed courtyard house for the Chihuahuan Desert. A WOODWERD exploration, drawn and redrawn with Claude through Loop.</p>
+  <div class="proj">
+    <figure class="render"><img src="img/ter-render.webp" width="1400" height="781" alt="Rendering of the Terlingua Concept from the south-east: a low U-shaped house of desert-coloured printed walls around a south-facing court, a single roof plane covered in solar panels, and a chimney at the court pier." loading="lazy"><figcaption>G-001 · From the south-east, rendered from the shared plan model</figcaption></figure>
+    <div>
+      <p class="quote">A house printed from the ground it stands on. Thick ICON walls, the colour of the desert, wrap a courtyard that faces south: shade and shelter outside, light and long views inside.</p>
+      <dl class="data">
+        <dt>Footprint</dt><dd>72'-0" × 48'-0", U around a 32'-0" × 27'-0" court</dd>
+        <dt>Gross area</dt><dd>2,573 sf</dd>
+        <dt>Walls</dt><dd>ICON 12" printed, insulated cavity</dd>
+        <dt>Roof</dt><dd>One plane, 1:12 south, carries the PV</dd>
+        <dt>Energy</dt><dd>Off-grid: PV, batteries, geothermal, masonry heater</dd>
+        <dt>Water</dt><dd>Roof rain capture to tanks</dd>
+        <dt>Status</dt><dd>Design concept, not for construction</dd>
+      </dl>
+    </div>
+  </div>
+  <ul class="sheets">
+    <li><div class="im"><img src="img/ter-sun.webp" width="900" height="960" alt="Sun path diagram for Terlingua at 29.3 degrees north, with the house plan at the centre." loading="lazy"></div><div class="lab"><b>G-002</b>Sun path and orientation</div></li>
+    <li><div class="im"><img src="img/ter-massing.webp" width="1400" height="496" alt="Two axonometric massing views of the U-shaped house, from the south-east and the north-west." loading="lazy"></div><div class="lab"><b>A-202</b>Courtyard massing</div></li>
+    <li><div class="im"><img src="img/ter-sections.webp" width="1100" height="865" alt="Building sections through the courtyard, great room and owner's wing." loading="lazy"></div><div class="lab"><b>A-301</b>Building sections</div></li>
+    <li><div class="im"><img src="img/ter-kitchen.webp" width="1200" height="631" alt="Kitchen plan with the island and north wall and east wall elevations." loading="lazy"></div><div class="lab"><b>A-402</b>Kitchen</div></li>
+  </ul>
+</section>
+
+<section id="cycle">
+  <span class="eyebrow">02 · The cycle</span>
+  <h2>One conversation on one set, until it is right</h2>
+  <p class="soft">You and Claude take turns, and the page always says whose turn it is.</p>
 <figure class="loopfig" style="margin-inline:0"><svg viewBox="0 10 680 380" role="img" aria-labelledby="lpT lpD">
 <title id="lpT">The Loop cycle</title><desc id="lpD">Four steps in a loop: you mark up the set, you submit it, Claude revises the drawings and replies, and you review. Then it repeats.</desc>
 <rect class="lp-track" x="135" y="70" width="410" height="260" rx="48"/>
@@ -107,35 +271,110 @@ footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft);dis
 <text class="lp-c1" x="340" y="198" text-anchor="middle">LOOP</text><text class="lp-c2" x="340" y="226" text-anchor="middle">Repeat until every markup is closed</text>
 </svg></figure>
   <ol class="cycle">
-    <li><b>Mark up</b>Cloud, centerline, hatch an area, or call out a note on the set.</li>
+    <li><b>Mark up</b>Cloud the kitchen, run a centerline through the court, hatch a closet, or call out a note.</li>
     <li><b>Submit</b>Your markups go to Claude. The page shows Sent, then Claude working.</li>
-    <li><b>Revise</b>Claude changes the drawings, replies under each markup and issues the next rev.</li>
-    <li><b>Review</b>Approve each reply or send it back with a note. Add new markups and submit again.</li>
+    <li><b>Revise</b>Claude changes the drawings, answers under each markup and issues the next rev.</li>
+    <li><b>Review</b>Accept each answer or send it back with a note. Add new markups and go again.</li>
   </ol>
-  <p class="back">↻ Repeat until every markup is accomplished or superseded. Each rev starts clean, and the revision log keeps the history.</p>
+  <p class="back">↻ Each rev starts clean. The older rev keeps its markups and history, one click back.</p>
 </section>
 
-<section>
-  <h2><span class="no">02</span>What you work in</h2>
-  <p>One page holds the drawing set, your markups and Claude's replies. This is a sample residence in the middle of a review: Claude has answered three markups and it's your turn.</p>
-  <figure class="shot" style="margin-inline:0"><img src="img/ui-full.webp" width="1440" height="790" alt="The Loop page showing a floor plan with red markups, a page list on the left, a toolbar on top, and a markup list on the right with Claude's reply and Accept and close or Not right, rework buttons." loading="lazy"><span class="pin" style="left:21%;top:7%" aria-hidden="true">A</span><span class="pin" style="left:2.2%;top:21%" aria-hidden="true">B</span><span class="pin" style="left:48.6%;top:63.3%" aria-hidden="true">C</span><span class="pin" style="left:75%;top:32.3%" aria-hidden="true">D</span><span class="pin" style="left:75%;top:46.8%" aria-hidden="true">E</span><span class="pin" style="left:74.3%;top:71.3%" aria-hidden="true">F</span></figure>
-  <ol class="legend"><li><span class="pin" aria-hidden="true">A</span><span><b>Drafting tools</b>Cloud, box, arrow, centerline, dashed line, hatched area, remove, callout, pen, highlight and a scaled measure.</span></li><li><span class="pin" aria-hidden="true">B</span><span><b>Pages</b>Every sheet in the set, with a count of the markups on each.</span></li><li><span class="pin" aria-hidden="true">C</span><span><b>Markups on the sheet</b>Numbered in the order you draw them. Each one gets a comment in the list.</span></li><li><span class="pin" aria-hidden="true">D</span><span><b>Whose turn it is</b>Sent, Claude working and Replies ready, plus a plain line saying what to do next.</span></li><li><span class="pin" aria-hidden="true">E</span><span><b>Download the PDF</b>Your markups as real comments that open in Bluebeam, Acrobat or Preview.</span></li><li><span class="pin" aria-hidden="true">F</span><span><b>Claude's reply</b>Claude answers under each markup. Accept and close it, or send it back with a note.</span></li></ol>
+<section id="round">
+  <span class="eyebrow">03 · A round, up close</span>
+  <h2>A round on A-101, and it is your turn</h2>
+  <p class="soft">Claude has answered the four markups from the last submission. Three new ones are drafts, not sent yet. This is exactly what the page shows.</p>
+  <div class="round">
+    <figure class="frame" style="margin-inline:0"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>A-101 · Floor plan · 63%</span></div>
+      <picture><source srcset="img/ui-zoom-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/ui-zoom.webp" width="1400" height="1161" alt="Close view of the Terlingua floor plan with numbered red markups: 1 a cloud around the kitchen island, 3 a centerline through the hearth and courtyard, 5 an arrow at the south walkway eave, 6 a 30'-0&quot; dimension across the great room and 7 an X through a partition at the gallery." loading="lazy"></picture>
+    </figure>
+    <ol class="marks">
+      <li><span class="n">1</span><span><b>Raise the kitchen with a raked clerestory over the island.</b><span class="chip rv">Reply</span><span class="re">Claude: Raked clerestory added over the island, sill at 9'-0" rising north. Cut on A-301 and drawn on A-402.</span></span></li>
+      <li><span class="n">2</span><span><b>Owner's closet: grow it into the bath corridor, keep 36" clear.</b><span class="chip rv">Reply</span><span class="re">Claude: Closet now 7'-8" × 7'-9", corridor held at 3'-0" clear.</span></span></li>
+      <li><span class="n">3</span><span><b>Center the courtyard on the hearth.</b><span class="chip rv">Reply</span><span class="re">Claude: Hearth, court and walkway now share one centerline.</span></span></li>
+      <li><span class="n">5</span><span><b>Check the 2'-0" south eave against the July sun.</b><span class="chip dr">Draft</span></span></li>
+      <li><span class="n">6</span><span><b>Great room width</b>, a scaled measure at 1/4" = 1'-0".<span class="chip dr">Draft</span></span></li>
+      <li><span class="n">7</span><span><b>Drop this partition, open the gallery to the great room.</b><span class="chip dr">Draft</span></span></li>
+    </ol>
+  </div>
+  <p class="cap">Markups and replies shown here are a demonstration round on the X1.0.17 set. The four rounds before it changed the drawings you see in section 04.</p>
 </section>
 
-<section>
-  <h2><span class="no">03</span>Every project in one place</h2>
-  <p>All your sets live in one library, Document Loops, grouped by project, whichever chat they came from. A dashboard on top counts what needs you and what Claude is doing: <b>Need action</b>, <b>Need approval</b>, <b>Claude working</b> and <b>Claude stalled</b>. Each set shows its status, its revision and how many markups are still open. Open chat jumps back to the conversation working that set. A set you are finished with can be archived: it leaves the active list but keeps its file and history.</p>
-  <figure class="shot" style="margin-inline:0"><img src="img/ui-lib.webp" width="1040" height="600" alt="The Loop library: four status tiles (Need action, Need approval, Claude working, Claude stalled) above sets grouped under project headings, each with a status chip, its revision, open markup count, and Open chat and Open set buttons." loading="lazy"></figure>
-  <p class="cap">Each revision starts clean. The older rev keeps its markups and history, one click back.</p>
+<section id="evolution">
+  <span class="eyebrow">04 · What the rounds did</span>
+  <h2>Watch the floor plan change</h2>
+  <p class="soft">A-101 from five issues of the Terlingua set. Each Loop round ended in a clean new revision.</p>
+  <div class="evo">
+    <div>
+      <div class="stage" id="evoStage">
+        <img src="img/a101-x1-0-13.webp" width="1600" height="1349" alt="A-101 floor plan at X1.0.13." loading="lazy">
+        <img src="img/a101-x1-0-14.webp" width="1600" height="1349" alt="A-101 floor plan at X1.0.14." loading="lazy">
+        <img src="img/a101-x1-0-15.webp" width="1600" height="1349" alt="A-101 floor plan at X1.0.15." loading="lazy">
+        <img src="img/a101-x1-0-16.webp" width="1600" height="1349" alt="A-101 floor plan at X1.0.16." loading="lazy">
+        <img class="on" src="img/a101-x1-0-17.webp" width="1600" height="1349" alt="A-101 floor plan at X1.0.17, the current issue.">
+        <span class="tag" id="evoTag" aria-live="polite">X1.0.17</span>
+      </div>
+      <div class="scrub"><label for="evoRange" class="soft" style="font-size:var(--t-cap)">Revision</label><input id="evoRange" type="range" min="0" max="4" step="1" value="4" aria-label="Revision"><output id="evoOut" for="evoRange">X1.0.17</output></div>
+    </div>
+    <ol class="revs" id="evoList">
+      <li><button type="button" data-i="0" aria-pressed="false"><span class="no">X1.0.13</span><span><b>Before Loop</b>Two-bay garage shop added. The last set drawn without a review round.</span></button></li>
+      <li><button type="button" data-i="1" aria-pressed="false"><span class="no">X1.0.14</span><span><b>Round 1</b>Kitchen, guest wing, baths and glass doors.</span></button></li>
+      <li><button type="button" data-i="2" aria-pressed="false"><span class="no">X1.0.15</span><span><b>Round 2</b>U-shaped kitchen, sink on the east wall.</span></button></li>
+      <li><button type="button" data-i="3" aria-pressed="false"><span class="no">X1.0.16</span><span><b>Round 3</b>Roof, garage, sections, details, types and cover. The plan held.</span></button></li>
+      <li><button type="button" data-i="4" aria-pressed="true"><span class="no">X1.0.17</span><span><b>Round 4</b>Kitchen, baths, sections, garage roof and power.</span></button></li>
+    </ol>
+  </div>
 </section>
 
-<section>
-  <h2><span class="no">04</span>Two ways to use it</h2>
+<section id="library">
+  <span class="eyebrow">05 · Every set in one place</span>
+  <h2>A dashboard that says who is up</h2>
+  <p class="soft">The library groups sets by project, wherever the chat started. Four tiles count what needs you and what Claude is doing: <b>Need action</b>, <b>Need approval</b>, <b>Claude working</b> and <b>Claude stalled</b>. Open chat jumps back to the conversation working that set, and a finished set can be archived with its history.</p>
+  <figure class="frame" style="margin-inline:0"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>Loop · Document Loops</span></div>
+    <picture><source srcset="img/ui-lib-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/ui-lib.webp" width="1600" height="1029" alt="The Loop library: status tiles for Need action, Need approval, Claude working and Claude stalled, above Terlingua sets grouped by project: ICON wall details stalled, Garage shop with Claude working on the north clerestory, and Kitchen elevations waiting on two draft markups." loading="lazy"></picture>
+  </figure>
+  <div class="split">
+    <div>
+      <h3>Whose turn, in plain words</h3>
+      <p class="soft">Each set walks through six stages: Feedback, Replies, Commit, Drawing, Re-review and REV. The panel lights the current one and says what to do next, so a set left for a week still reads at a glance.</p>
+      <p class="soft">Download marked-up PDF writes every markup as a real comment that opens in Bluebeam, Acrobat or Preview.</p>
+    </div>
+    <figure class="frame" style="margin-inline:0;max-width:372px;justify-self:center">
+      <picture><source srcset="img/ui-panel-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/ui-panel.webp" width="744" height="1180" alt="The markup panel: Submit 3 edits to Claude, Commit changes: 1 approved, a stage tracker with Commit lit, and the line 'Your turn: 3 replies to approve or answer'." loading="lazy"></picture>
+    </figure>
+  </div>
+</section>
+
+<section id="tools">
+  <span class="eyebrow">06 · Tools and standards</span>
+  <h2>Drafting marks, checked against real standards</h2>
+  <ul class="tools">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a3 3 0 0 1 5-2 3 3 0 0 1 5 0 3 3 0 0 1 3 5 3 3 0 0 1-2 5 3 3 0 0 1-5 2 3 3 0 0 1-5-1 3 3 0 0 1-3-5 3 3 0 0 1 2-4z"/></svg>Cloud</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>Box</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M11 5h8v8"/></svg>Arrow</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4" stroke-dasharray="6 3 1 3"/></svg>Centerline</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 20 4" stroke-dasharray="3 3"/></svg>Dashed line</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM5 12l7-7M5 19 19 5M12 19l7-7"/></svg>Hatched area</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM5 5l14 14M19 5 5 19"/></svg>Remove</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4h10v8H10zM10 12 4 20"/></svg>Callout</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c3-6 5 2 8-3s5 1 8-4"/></svg>Pen</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h16v4H4z"/></svg>Highlight</li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg>Scaled measure</li>
+  </ul>
+  <div class="trio">
+    <div class="card"><span class="who">Three focus modes</span><h3>UI · ID · AR</h3><p>Architecture for drawing sets like Terlingua, industrial design for products, and UI for screens. The mode sets which standards and marks come first.</p></div>
+    <div class="card"><span class="who">Cite a standard</span><h3>Built-in references</h3><ul><li><b>N1–N14</b> sheet standard (NCS)</li><li><b>K1–K31</b> kitchen planning (NKBA)</li><li><b>B1–B17</b> bath planning (NKBA)</li><li><b>R1–R7</b> residential clearances</li><li>ICON printed-wall rules</li></ul></div>
+    <div class="card"><span class="who">Measure with a rule</span><h3>Pass, warn or fail</h3><p>A scaled measure that cites a standard checks itself: a 42" kitchen aisle against NKBA reads pass, warn or fail on the sheet before it ever reaches Claude.</p></div>
+  </div>
+</section>
+
+<section id="ways">
+  <span class="eyebrow">07 · Two ways to use it</span>
+  <h2>Open it now, or run your own Loop</h2>
   <div class="pair">
     <div class="card">
       <span class="who">For anyone · nothing to install</span>
       <h3>Redline Ctrl</h3>
-      <p>Open a PDF in your browser, mark it up, and download it with your comments built in. Send the file back however you like. Nothing is uploaded.</p>
+      <p>Open a PDF in your browser, mark it up with the same tools, and download it with your comments built in. Send the file back however you like. Nothing is uploaded.</p>
       <a class="btn" href="../">Open Redline Ctrl</a>
     </div>
     <div class="card">
@@ -147,11 +386,10 @@ footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft);dis
   </div>
 </section>
 
-
-
 <section id="install">
-  <h2><span class="no">05</span>Set up Loop</h2>
-  <p>You need a Claude account that can make artifacts that save data, and a place to upload skills.</p>
+  <span class="eyebrow">08 · Set up Loop</span>
+  <h2>Four steps, about five minutes</h2>
+  <p class="soft">You need a Claude account that can make artifacts that save data, and a place to upload skills.</p>
   <ol class="steps">
     <li><a href="woodwerd-loop.zip" download>Download the WOODWERD Loop skill</a> (a zip with one SKILL.md file).</li>
     <li>In Claude, open your settings, go to where skills are managed, and upload the zip. You can rename it, for example to your own studio's name, by editing the <code>name</code> line in SKILL.md before you zip it again.</li>
@@ -161,23 +399,32 @@ footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft);dis
   <p class="note">Your Loop page and its markups live only in your Claude account. Nothing goes to WOODWERD. If the page says “Not saving”, your account can't save artifact data, so use Redline Ctrl and send the downloaded PDF to Claude in a chat instead.</p>
 </section>
 
-<section>
-  <h2><span class="no">06</span>What each one does</h2>
-  <table>
+<section id="compare">
+  <span class="eyebrow">09 · Side by side</span>
+  <h2>What each one does</h2>
+  <div class="tablewrap"><table>
     <thead><tr><th></th><th>Redline Ctrl</th><th>Loop</th></tr></thead>
     <tbody>
-      <tr><td>Mark up any PDF (cloud, box, arrow, centerline, dashed, area, remove, callout, pen, highlight, measure)</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Mark up any PDF with every drafting tool and the scaled measure</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Cite NCS, NKBA, residential and ICON standards on a markup</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Download the PDF with real comments for Bluebeam, Acrobat or Preview</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-      <tr><td>Open and save PDFs in your own private GitHub repo (optional)</td><td class="y">Yes</td><td>No</td></tr>
-      <tr><td>Works without an account or install</td><td class="y">Yes</td><td>No</td></tr>
-      <tr><td>Submit to Claude and see Sent, Claude working and Replies ready</td><td>No</td><td class="y">Yes</td></tr>
-      <tr><td>Claude's replies under each markup, which you approve or send back</td><td>No</td><td class="y">Yes</td></tr>
-      <tr><td>Revisions, with a revision log of what was done and what was superseded</td><td>No</td><td class="y">Yes</td></tr>
+      <tr><td>Open and save PDFs in your own private GitHub repo (optional)</td><td class="y">Yes</td><td class="n">No</td></tr>
+      <tr><td>Works without an account or install</td><td class="y">Yes</td><td class="n">No</td></tr>
+      <tr><td>Submit to Claude and see Sent, Claude working and Replies ready</td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Claude's replies under each markup, which you accept or send back</td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Library dashboard, revisions and a log of what was done or superseded</td><td class="n">No</td><td class="y">Yes</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </section>
 
 </div></main>
-<footer class="gut"><div class="wrap" style="display:flex;gap:13px;align-items:center;width:100%"><a href="https://woodwerd.com" aria-label="WOODWERD, woodwerd.com" style="display:flex;gap:13px;align-items:center;color:inherit;text-decoration:none"><span class="badge" aria-hidden="true"></span><span class="tag">Think · Design · Style</span></a></div></footer>
+<footer class="gut"><div class="wrap"><a href="https://woodwerd.com" aria-label="WOODWERD, woodwerd.com" style="display:inline-flex;gap:13px;align-items:center;color:inherit;text-decoration:none"><span class="badge" aria-hidden="true"></span><span class="tagline">Think · Design · Style</span></a></div></footer>
+<script>
+(()=>{const imgs=[...document.querySelectorAll("#evoStage img")],btns=[...document.querySelectorAll("#evoList button")],r=document.getElementById("evoRange"),o=document.getElementById("evoOut"),tag=document.getElementById("evoTag");
+ const names=["X1.0.13","X1.0.14","X1.0.15","X1.0.16","X1.0.17"];
+ function show(i){imgs.forEach((im,k)=>{if(k===i)im.loading="eager";im.classList.toggle("on",k===i)});btns.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));r.value=i;o.textContent=tag.textContent=names[i]}
+ r.addEventListener("input",()=>show(+r.value));btns.forEach(b=>b.addEventListener("click",()=>show(+b.dataset.i)));
+ const io="IntersectionObserver" in window?new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){imgs.forEach(im=>im.loading="eager");io.disconnect()}},{rootMargin:"400px"}):null;if(io)io.observe(document.getElementById("evoStage"))})();
+</script>
 </body>
 </html>
