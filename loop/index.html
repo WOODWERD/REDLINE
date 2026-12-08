@@ -83,11 +83,13 @@ p{margin:0 0 var(--s13);max-width:68ch}
 .cap{font-size:var(--t-cap);color:var(--ink-soft);margin-top:var(--s8)}
 
 /* project */
-.proj{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--s34);align-items:start;margin-top:var(--s21)}
-.render{margin:0;border-radius:var(--r-box);overflow:hidden;border:1px solid var(--line)}
+.proj{display:grid;grid-template-columns:1fr;gap:var(--s34);align-items:start;margin-top:var(--s21)}
+.render{margin:var(--s21) 0 0;border-radius:var(--r-box);overflow:hidden;border:1px solid var(--line)}
 .render img{display:block;width:100%;height:auto}
 .render figcaption{font-size:var(--t-cap);color:var(--ink-soft);padding:var(--s8) var(--s13);background:var(--surface);border-top:1px solid var(--line)}
 .quote{font-size:var(--t-h3);line-height:1.45;margin:0 0 var(--s21);border-left:3px solid var(--accent);padding-left:var(--s21)}
+.proj>div{display:grid;grid-template-columns:1.2fr 1fr;gap:var(--s34);align-items:start}
+.proj .quote{margin:0}
 dl.data{display:grid;grid-template-columns:auto 1fr;gap:var(--s8) var(--s21);margin:0;font-size:var(--t-cap)}
 dl.data dt{color:var(--ink-soft)}
 dl.data dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -185,6 +187,7 @@ footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft)}
 .tagline{font-size:var(--t-micro);letter-spacing:.22em;text-transform:uppercase}
 
 @media (max-width:900px){
+  .proj>div{grid-template-columns:1fr;gap:var(--s21)}
   .proj,.round,.evo,.split{grid-template-columns:1fr}
   .sheets{grid-template-columns:1fr 1fr}
   .trio{grid-template-columns:1fr}
@@ -236,8 +239,8 @@ footer{padding-block:var(--s34);font-size:var(--t-cap);color:var(--ink-soft)}
   <span class="eyebrow">01 · The set on this page</span>
   <h2>Terlingua Concept</h2>
   <p class="soft">An off-grid ICON 3D-printed courtyard house for the Chihuahuan Desert. A WOODWERD exploration, drawn and redrawn with Claude through Loop.</p>
+<figure class="render hero-render"><img src="img/ter-render.webp" width="1800" height="1013" alt="Photoreal rendering of the Terlingua Concept from the south-east: a low U-shaped house of sand-coloured printed walls with a curved garden wall, metal roofs carrying solar panels, a court patio and an east patio, set in desert scrub with mesas behind and a gravel drive curving away." loading="lazy"><figcaption>G-001 · X2.0.0 · From the south-east. A photoreal pass over the shared plan model; planting, furniture and terrain are illustrative.</figcaption></figure>
   <div class="proj">
-    <figure class="render"><img src="img/ter-render.webp" width="1400" height="781" alt="Rendering of the Terlingua Concept from the south-east: a low U-shaped house of desert-coloured printed walls around a south-facing court, a single roof plane covered in solar panels, and a chimney at the court pier." loading="lazy"><figcaption>G-001 · From the south-east, rendered from the shared plan model</figcaption></figure>
     <div>
       <p class="quote">A house printed from the ground it stands on. Thick ICON walls, the colour of the desert, wrap a courtyard that faces south: shade and shelter outside, light and long views inside.</p>
       <dl class="data">
