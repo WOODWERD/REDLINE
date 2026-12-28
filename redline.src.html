@@ -683,7 +683,7 @@ let db=null,userApi=null,comments=null,assets=null,colM=null,colD=null;
 const local=new Map(); /* docId -> {pdf, file|bytes} for this session */
 /* Public mode: served outside claude.ai (GitHub Pages). No account, nothing uploaded; work is kept in this browser. */
 const PUBLIC=!(window.claude&&typeof window.claude.use==="function");
-if(PUBLIC)document.title="Redline Ctrl";
+if(PUBLIC)document.title="Redline Ctrl: mark up a PDF in your browser";
 if(PUBLIC)document.documentElement.classList.add("public");
 const LS={docs:"ww-redline-docs",marks:id=>"ww-redline-marks-"+id};
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}

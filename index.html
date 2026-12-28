@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Mark up a PDF in your browser, then download it or share it back. Nothing is uploaded.">
-<meta name="robots" content="noindex">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 </head>
 <body>
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Redline Ctrl</title>
+<title>Redline Ctrl: mark up a PDF in your browser</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: drafting-table instrument. Toolkit strip, product header, then pages rail | sheet on the table | markups list, footer mark below.
@@ -693,7 +692,7 @@ let db=null,userApi=null,comments=null,assets=null,colM=null,colD=null;
 const local=new Map(); /* docId -> {pdf, file|bytes} for this session */
 /* Public mode: served outside claude.ai (GitHub Pages). No account, nothing uploaded; work is kept in this browser. */
 const PUBLIC=!(window.claude&&typeof window.claude.use==="function");
-if(PUBLIC)document.title="Redline Ctrl";
+if(PUBLIC)document.title="Redline Ctrl: mark up a PDF in your browser";
 if(PUBLIC)document.documentElement.classList.add("public");
 const LS={docs:"ww-redline-docs",marks:id=>"ww-redline-marks-"+id};
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
